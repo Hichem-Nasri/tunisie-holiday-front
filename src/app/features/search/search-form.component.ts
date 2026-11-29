@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, of, catchError } from 'rxjs';
@@ -65,6 +65,12 @@ export class SearchFormComponent implements OnInit {
   private readonly destinationInput = new Subject<string>();
 
   constructor() {
+    effect(() => {
+      const q = this.query();
+      if (Object.keys(q).length) {
+        untracked(() => this.applyQuery(q));
+      }
+    });
     this.originInput
       .pipe(debounceTime(250), distinctUntilChanged(), switchMap((q) => this.lookup(q)), takeUntilDestroyed())
       .subscribe((list) => this.originOptions.set(list));

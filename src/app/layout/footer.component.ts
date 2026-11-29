@@ -33,7 +33,17 @@ import { FEATURES } from '../core/features';
           <p>Tunisie-Holidays compare les offres de ses partenaires. La réservation se fait directement sur le site du partenaire choisi.</p>
         </div>
       </div>
-      <div class="container copy">© {{ year }} Tunisie-Holidays.com</div>
+      <div class="container copy">
+        <span>© {{ year }} Tunisie-Holidays.com</span>
+        <span class="credits">Photos de véhicules : Wikimedia Commons —
+          <a href="https://commons.wikimedia.org/wiki/File:2019_Renault_Clio_Iconic_Front.jpg" target="_blank" rel="noopener">Renault Clio</a>,
+          <a href="https://commons.wikimedia.org/wiki/File:2018_SEAT_Ibiza_SE_Technology_MPi_1.0_Front.jpg" target="_blank" rel="noopener">Seat Ibiza</a>,
+          <a href="https://commons.wikimedia.org/wiki/File:2017_SEAT_Arona_FR_TSi_1.0_Front.jpg" target="_blank" rel="noopener">Seat Arona</a> par Vauxford
+          (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:%C5%A0koda_Fabia_IV_1.0_MPI_(2022)_(52197085072).jpg" target="_blank" rel="noopener">Škoda Fabia</a> par Charles from Port Chester
+          (<a href="https://creativecommons.org/licenses/by/2.0/deed.fr" target="_blank" rel="noopener">CC BY 2.0</a>)
+        </span>
+      </div>
     </footer>
   `,
   styles: [`
@@ -46,7 +56,8 @@ import { FEATURES } from '../core/features';
     p { line-height: 1.6; margin: 10px 0 0; }
     .brand { font: 900 22px var(--font-title); color: #fff; }
     .brand span { color: var(--orange); }
-    .copy { border-top: 1px solid rgba(255,255,255,.15); padding-top: 16px; padding-bottom: 28px; font-size: 13px; }
+    .copy { border-top: 1px solid rgba(255,255,255,.15); padding-top: 16px; padding-bottom: 28px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+    .credits { font-size: 11px; opacity: .75; }
   `]
 })
 export class FooterComponent {
