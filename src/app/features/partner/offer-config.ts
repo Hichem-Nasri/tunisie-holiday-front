@@ -36,7 +36,7 @@ export interface OfferConfig {
   columns: ColumnDef[];
 }
 
-const CURRENCIES = ['TND', 'EUR', 'USD', 'GBP'].map((c) => ({ value: c, label: c }));
+const CURRENCIES = ['EUR', 'USD', 'TND'].map((c) => ({ value: c, label: c }));
 
 const COMMON: FieldDef[] = [
   { key: 'price', label: 'Prix', type: 'number', required: true, min: 0.01, step: 0.01 },
