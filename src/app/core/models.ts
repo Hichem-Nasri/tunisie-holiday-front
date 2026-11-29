@@ -168,6 +168,10 @@ export interface CarResult {
   minDriverAge: number;
   imageUrl?: string;
   pickupLabel: string;
+  agencyName?: string;
+  agencyAddress?: string;
+  agencyPhone?: string;
+  openingHours?: string;
   pricePerDay: number;
   totalPrice: number;
   currency: string;
@@ -268,3 +272,16 @@ export interface ApiError {
 }
 
 export type PartnerOffer = Record<string, unknown> & { id: number; active: boolean; clicks30d: number };
+
+export interface Agency {
+  id: number;
+  name: string;
+  locationCode: string;
+  locationLabel: string;
+  address?: string;
+  phone?: string;
+  openingHours?: string;
+  airport: boolean;
+  active: boolean;
+  vehicles: number;
+}

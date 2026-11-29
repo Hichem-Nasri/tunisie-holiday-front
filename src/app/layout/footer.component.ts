@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FEATURES } from '../core/features';
 
 @Component({
   selector: 'th-footer',
@@ -10,11 +11,13 @@ import { RouterLink } from '@angular/router';
       <div class="container cols">
         <div>
           <div class="brand">Tunisie-Holidays<span>.com</span></div>
-          <p>Le moteur de recherche du voyage en Tunisie : vols, hôtels, voitures, locations et loisirs.</p>
+          <p>Le moteur de recherche du voyage en Tunisie : {{ features.flights ? 'vols, ' : '' }}hôtels, voitures, locations et loisirs.</p>
         </div>
         <nav aria-label="Rechercher">
           <strong>Rechercher</strong>
-          <a routerLink="/vols">Vols</a>
+          @if (features.flights) {
+            <a routerLink="/vols">Vols</a>
+          }
           <a routerLink="/hotels">Hôtels</a>
           <a routerLink="/voitures">Location de voitures</a>
           <a routerLink="/locations">Locations de vacances</a>
@@ -48,4 +51,5 @@ import { RouterLink } from '@angular/router';
 })
 export class FooterComponent {
   readonly year = new Date().getFullYear();
+  readonly features = FEATURES;
 }

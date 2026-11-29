@@ -2,8 +2,9 @@ import { OfferType, PartnerType } from '../../core/models';
 import {
   ACTIVITY_LABELS, BOARD_LABELS, CABIN_LABELS, CAR_CATEGORY_LABELS, RENTAL_TYPE_LABELS, TRANSMISSION_LABELS, entries
 } from '../../core/labels';
+import { FEATURES } from '../../core/features';
 
-export type FieldType = 'text' | 'number' | 'select' | 'checkbox' | 'datetime' | 'textarea' | 'url' | 'hotel' | 'destination';
+export type FieldType = 'text' | 'number' | 'select' | 'checkbox' | 'datetime' | 'textarea' | 'url' | 'hotel' | 'destination' | 'agency';
 
 export interface FieldDef {
   key: string;
@@ -43,7 +44,7 @@ const COMMON: FieldDef[] = [
   { key: 'deeplinkUrl', label: 'Lien de réservation sur votre site', type: 'url', required: true, placeholder: 'https://', wide: true }
 ];
 
-export const OFFER_CONFIGS: OfferConfig[] = [
+const ALL_OFFER_CONFIGS: OfferConfig[] = [
   {
     type: 'FLIGHT',
     slug: 'vols',
@@ -102,8 +103,7 @@ export const OFFER_CONFIGS: OfferConfig[] = [
     title: 'Voitures',
     singular: 'un véhicule',
     fields: [
-      { key: 'pickupCode', label: 'Code agence / aéroport', type: 'text', required: true, placeholder: 'TUN' },
-      { key: 'pickupLabel', label: 'Lieu de prise en charge', type: 'text', required: true, placeholder: 'Aéroport Tunis-Carthage' },
+      { key: 'agencyId', label: 'Agence de prise en charge', type: 'agency', required: true, wide: true },
       { key: 'category', label: 'Catégorie', type: 'select', options: entries(CAR_CATEGORY_LABELS), default: 'CITY' },
       { key: 'model', label: 'Modèle', type: 'text', required: true, placeholder: 'Kia Picanto' },
       { key: 'transmission', label: 'Boîte de vitesses', type: 'select', options: entries(TRANSMISSION_LABELS), default: 'MANUAL' },
@@ -122,6 +122,7 @@ export const OFFER_CONFIGS: OfferConfig[] = [
     columns: [
       { key: 'model', label: 'Modèle' },
       { key: 'category', label: 'Catégorie', format: 'label', dictionary: 'car' },
+      { key: 'agencyName', label: 'Agence' },
       { key: 'pickupLabel', label: 'Lieu' },
       { key: 'price', label: 'Prix / jour', format: 'money' }
     ]
@@ -180,6 +181,8 @@ export const OFFER_CONFIGS: OfferConfig[] = [
     ]
   }
 ];
+
+export const OFFER_CONFIGS: OfferConfig[] = ALL_OFFER_CONFIGS.filter((c) => FEATURES.flights || c.type !== 'FLIGHT');
 
 export const ALLOWED_TYPES: Record<PartnerType, OfferType[]> = {
   AGENCY: ['FLIGHT', 'HOTEL', 'CAR', 'RENTAL', 'ACTIVITY'],

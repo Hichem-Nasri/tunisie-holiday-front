@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
 import { adminGuard, partnerGuard } from './core/guards';
+import { FEATURES } from './core/features';
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent), title: 'Tunisie-Holidays.com — Le comparateur du voyage en Tunisie' },
-  { path: 'vols', loadComponent: () => import('./features/flights/flight-results.component').then((m) => m.FlightResultsComponent), title: 'Vols — Tunisie-Holidays.com' },
+  FEATURES.flights
+    ? { path: 'vols', loadComponent: () => import('./features/flights/flight-results.component').then((m) => m.FlightResultsComponent), title: 'Vols — Tunisie-Holidays.com' }
+    : { path: 'vols', redirectTo: '', pathMatch: 'full' },
   { path: 'hotels', loadComponent: () => import('./features/hotels/hotel-results.component').then((m) => m.HotelResultsComponent), title: 'Hôtels — Tunisie-Holidays.com' },
   { path: 'voitures', loadComponent: () => import('./features/cars/car-results.component').then((m) => m.CarResultsComponent), title: 'Location de voitures — Tunisie-Holidays.com' },
   { path: 'locations', loadComponent: () => import('./features/rentals/rental-results.component').then((m) => m.RentalResultsComponent), title: 'Locations de vacances — Tunisie-Holidays.com' },
@@ -16,6 +19,7 @@ export const routes: Routes = [
     loadComponent: () => import('./features/partner/partner-layout.component').then((m) => m.PartnerLayoutComponent),
     children: [
       { path: '', loadComponent: () => import('./features/partner/partner-dashboard.component').then((m) => m.PartnerDashboardComponent), title: 'Espace partenaire' },
+      { path: 'agences', loadComponent: () => import('./features/partner/partner-agencies.component').then((m) => m.PartnerAgenciesComponent), title: 'Mes agences' },
       { path: 'offres/:type', loadComponent: () => import('./features/partner/partner-offers.component').then((m) => m.PartnerOffersComponent), title: 'Mes offres' },
       { path: 'profil', loadComponent: () => import('./features/partner/partner-profile.component').then((m) => m.PartnerProfileComponent), title: 'Mon profil' }
     ]

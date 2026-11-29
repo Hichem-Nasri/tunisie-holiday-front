@@ -70,7 +70,16 @@
             <div class="conditions">
               {{ c.unlimitedMileage ? 'Kilométrage illimité' : 'Kilométrage limité' }}{{ c.freeCancellation ? ' · Annulation gratuite' : '' }}
             </div>
-            <div class="agency"><strong>{{ c.partnerName }}</strong> <span class="muted">· {{ c.pickupLabel }} · conducteur {{ c.minDriverAge }} ans min.</span></div>
+            <div class="agency">
+              <strong>{{ c.agencyName || c.partnerName }}</strong> <span class="muted">· {{ c.pickupLabel }} · conducteur {{ c.minDriverAge }} ans min.</span>
+              @if (c.agencyAddress || c.agencyPhone || c.openingHours) {
+                <div class="muted small">
+                  @if (c.agencyAddress) { <span>{{ c.agencyAddress }}</span> }
+                  @if (c.agencyPhone) { <span> · <a [href]="'tel:' + c.agencyPhone">{{ c.agencyPhone }}</a></span> }
+                  @if (c.openingHours) { <span> · {{ c.openingHours }}</span> }
+                </div>
+              }
+            </div>
           </div>
           <div class="result-price">
             <span class="price-big">{{ c.pricePerDay | money: c.currency }}<span class="price-unit"> / jour</span></span>

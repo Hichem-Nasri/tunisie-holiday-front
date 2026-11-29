@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
+import { FEATURES } from '../core/features';
 
 @Component({
   selector: 'th-header',
@@ -18,7 +19,9 @@ import { CurrencyService } from '../core/currency.service';
           <span class="sr-only">Menu</span>
         </button>
         <nav id="main-nav" class="nav" [class.open]="open()" aria-label="Principal" (click)="open.set(false)">
-          <a routerLink="/vols" routerLinkActive="active">Vols</a>
+          @if (features.flights) {
+            <a routerLink="/vols" routerLinkActive="active">Vols</a>
+          }
           <a routerLink="/hotels" routerLinkActive="active">Hôtels</a>
           <a routerLink="/voitures" routerLinkActive="active">Location de voitures</a>
           <a routerLink="/locations" routerLinkActive="active">Locations de vacances</a>
@@ -65,6 +68,7 @@ export class HeaderComponent {
   readonly auth = inject(AuthService);
   readonly currency = inject(CurrencyService);
   readonly open = signal(false);
+  readonly features = FEATURES;
 
   onCurrency(event: Event): void {
     this.currency.set((event.target as HTMLSelectElement).value);

@@ -43,6 +43,21 @@
                 </div>
               </div>
             }
+            @case ('agency') {
+              <div class="field wide">
+                <label [for]="'f-' + f.key">{{ f.label }}</label>
+                @if (agencies().length) {
+                  <select [id]="'f-' + f.key" [formControlName]="f.key" [class.invalid]="isInvalid(f.key)">
+                    <option value="">Choisir une agence…</option>
+                    @for (a of agencies(); track a.id) {
+                      <option [value]="a.id">{{ a.name }} — {{ a.locationLabel }}</option>
+                    }
+                  </select>
+                } @else {
+                  <p class="alert alert-info">Aucune agence active. <a routerLink="/partenaire/agences">Créez d'abord votre agence</a> (lieu de prise en charge), puis revenez ajouter vos véhicules.</p>
+                }
+              </div>
+            }
             @case ('destination') {
               <div class="field">
                 <label [for]="'f-' + f.key">{{ f.label }}</label>

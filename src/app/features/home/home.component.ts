@@ -8,6 +8,7 @@ import { CurrencyService } from '../../core/currency.service';
 import { Deal, Destination } from '../../core/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { addDays } from '../../core/dates';
+import { FEATURES } from '../../core/features';
 
 @Component({
   selector: 'th-home',
@@ -24,6 +25,7 @@ export class HomeComponent {
   readonly destinations = signal<Destination[]>([]);
   readonly deals = signal<Deal[]>([]);
   readonly loadingDeals = signal(true);
+  readonly flights = FEATURES.flights;
 
   constructor() {
     this.api.destinations().subscribe({

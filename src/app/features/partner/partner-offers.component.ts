@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { Destination, Hotel, PartnerOffer } from '../../core/models';
+import { Agency, Destination, Hotel, PartnerOffer } from '../../core/models';
 import { errorMessage } from '../../core/errors';
 import { AMENITY_LABELS, HOTEL_TYPE_LABELS, entries } from '../../core/labels';
 import { MoneyPipe } from '../../shared/money.pipe';
@@ -17,7 +17,7 @@ const UPPERCASE_KEYS = ['airlineCode', 'originCode', 'destinationCode', 'pickupC
 @Component({
   selector: 'th-partner-offers',
   standalone: true,
-  imports: [ReactiveFormsModule, MoneyPipe, LabelPipe, DatePipe],
+  imports: [ReactiveFormsModule, MoneyPipe, LabelPipe, DatePipe, RouterLink],
   templateUrl: './partner-offers.component.html',
   styleUrl: './partner-offers.component.scss'
 })
@@ -36,6 +36,7 @@ export class PartnerOffersComponent {
   readonly confirmDeleteId = signal<number | null>(null);
   readonly hotels = signal<Hotel[]>([]);
   readonly destinations = signal<Destination[]>([]);
+  readonly agencies = signal<Agency[]>([]);
   readonly showHotelForm = signal(false);
   readonly hotelError = signal<string | null>(null);
 
@@ -85,6 +86,9 @@ export class PartnerOffersComponent {
     });
     if (config.type === 'HOTEL') {
       this.loadHotels();
+    }
+    if (config.type === 'CAR') {
+      this.api.partnerAgencies().subscribe({ next: (a) => this.agencies.set(a.filter((x) => x.active)), error: () => undefined });
     }
   }
 
@@ -232,7 +236,7 @@ export class PartnerOffersComponent {
     const payload: Record<string, unknown> = {};
     for (const f of fields) {
       const value = raw[f.key];
-      if (f.type === 'number' || f.type === 'hotel' || f.type === 'destination') {
+      if (f.type === 'number' || f.type === 'hotel' || f.type === 'destination' || f.type === 'agency') {
         payload[f.key] = value === '' || value === null ? null : Number(value);
       } else if (f.type === 'checkbox') {
         payload[f.key] = !!value;

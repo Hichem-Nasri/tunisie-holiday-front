@@ -19,6 +19,9 @@ import { LabelPipe } from '../../shared/label.pipe';
         @for (c of configs(); track c.slug) {
           <a [routerLink]="['/partenaire/offres', c.slug]" routerLinkActive="active">{{ c.title }}</a>
         }
+        @if (hasAgencies()) {
+          <a routerLink="/partenaire/agences" routerLinkActive="active">Mes agences</a>
+        }
         <a routerLink="/partenaire/profil" routerLinkActive="active">Mon profil</a>
       </nav>
       <div class="content">
@@ -46,6 +49,7 @@ import { LabelPipe } from '../../shared/label.pipe';
 export class PartnerLayoutComponent {
   private readonly auth = inject(AuthService);
   readonly partner = computed(() => this.auth.user()?.partner);
+  readonly hasAgencies = computed(() => ['CAR_RENTAL', 'AGENCY'].includes(this.partner()?.type ?? ''));
   readonly configs = computed(() => {
     const type = this.partner()?.type;
     const allowed = type ? ALLOWED_TYPES[type] : [];

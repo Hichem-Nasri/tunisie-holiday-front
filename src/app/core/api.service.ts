@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  ActivityResult, AdminStats, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
+  ActivityResult, AdminStats, Agency, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
   HotelResult, OfferType, Partner, PartnerOffer, PartnerStats, PartnerStatus, PickupLocation, RentalResult,
   SearchResponse, User
 } from './models';
@@ -108,6 +108,22 @@ export class ApiService {
 
   createHotel(payload: Record<string, unknown>): Observable<Hotel> {
     return this.http.post<Hotel>(`${this.base}/partner/hotels`, payload);
+  }
+
+  partnerAgencies(): Observable<Agency[]> {
+    return this.http.get<Agency[]>(`${this.base}/partner/agencies`);
+  }
+
+  createAgency(payload: Record<string, unknown>): Observable<Agency> {
+    return this.http.post<Agency>(`${this.base}/partner/agencies`, payload);
+  }
+
+  updateAgency(id: number, payload: Record<string, unknown>): Observable<Agency> {
+    return this.http.put<Agency>(`${this.base}/partner/agencies/${id}`, payload);
+  }
+
+  deleteAgency(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/partner/agencies/${id}`);
   }
 
   adminStats(): Observable<AdminStats> {

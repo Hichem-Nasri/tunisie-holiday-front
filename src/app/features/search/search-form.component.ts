@@ -7,6 +7,7 @@ import { ApiService } from '../../core/api.service';
 import { Airport, Destination, PickupLocation } from '../../core/models';
 import { addDays, shiftDate } from '../../core/dates';
 import { CABIN_LABELS, entries } from '../../core/labels';
+import { FEATURES } from '../../core/features';
 
 export type SearchTab = 'vols' | 'hotels' | 'voitures' | 'locations' | 'loisirs';
 
@@ -31,12 +32,12 @@ export class SearchFormComponent implements OnInit {
   readonly query = input<Record<string, string>>({});
 
   readonly tabs: { id: SearchTab; label: string }[] = [
-    { id: 'vols', label: 'Vols' },
-    { id: 'hotels', label: 'Hôtels' },
-    { id: 'voitures', label: 'Voitures' },
-    { id: 'locations', label: 'Locations de vacances' },
-    { id: 'loisirs', label: 'Loisirs' }
-  ];
+    { id: 'vols' as SearchTab, label: 'Vols' },
+    { id: 'hotels' as SearchTab, label: 'Hôtels' },
+    { id: 'voitures' as SearchTab, label: 'Voitures' },
+    { id: 'locations' as SearchTab, label: 'Locations de vacances' },
+    { id: 'loisirs' as SearchTab, label: 'Loisirs' }
+  ].filter((t) => FEATURES.flights || t.id !== 'vols');
   readonly cabins = entries(CABIN_LABELS);
   readonly tab = signal<SearchTab>('vols');
   readonly error = signal<string | null>(null);
@@ -73,15 +74,25 @@ export class SearchFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.tab.set(this.initialTab());
+    this.tab.set(this.initialTab() === 'vols' && !FEATURES.flights ? 'hotels' : this.initialTab());
     this.applyQuery(this.query());
     this.api.destinations().subscribe({ next: (d) => this.destinations.set(d), error: () => undefined });
-    this.api.carLocations().subscribe({ next: (l) => this.pickupLocations.set(l), error: () => undefined });
-    this.lookup('').subscribe((list) => {
-      this.originOptions.set(list);
-      this.destinationOptions.set(list);
+    this.api.carLocations().subscribe({
+      next: (l) => {
+        this.pickupLocations.set(l);
+        if (l.length && !l.some((x) => x.code === this.car.location)) {
+          this.car.location = l[0].code;
+        }
+      },
+      error: () => undefined
     });
-    this.lookup('Paris').subscribe((list) => this.originOptions.set(list));
+    if (FEATURES.flights) {
+      this.lookup('').subscribe((list) => {
+        this.originOptions.set(list);
+        this.destinationOptions.set(list);
+      });
+      this.lookup('Paris').subscribe((list) => this.originOptions.set(list));
+    }
   }
 
   selectTab(tab: SearchTab): void {

@@ -2,9 +2,9 @@
   <svg class="arch" aria-hidden="true" viewBox="0 0 400 520" fill="none" stroke="#ffffff" stroke-width="14"><path d="M40 520V200a160 160 0 0 1 320 0v320"/><path d="M100 520V220a100 100 0 0 1 200 0v300"/><path d="M200 120v400"/></svg>
   <div class="container hero-inner">
     <p class="eyebrow">Le comparateur du voyage en Tunisie</p>
-    <h1>Vols, hôtels, voitures et séjours : toute la Tunisie au meilleur prix</h1>
-    <p class="lead">Comparez les offres des compagnies, hôtels et agences locales, puis réservez directement chez le partenaire de votre choix.</p>
-    <th-search-form initialTab="vols" />
+    <h1>{{ flights ? 'Vols, hôtels, voitures et séjours' : 'Hôtels, voitures, locations et loisirs' }} : toute la Tunisie au meilleur prix</h1>
+    <p class="lead">Comparez les offres des hôtels, loueurs et agences locales, puis réservez directement chez le partenaire de votre choix.</p>
+    <th-search-form [initialTab]="flights ? 'vols' : 'hotels'" />
   </div>
 </section>
 
