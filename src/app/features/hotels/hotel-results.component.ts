@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { Board, HotelResult, HotelType } from '../../core/models';
 import { AMENITY_LABELS, BOARD_LABELS, HOTEL_TYPE_LABELS, entries } from '../../core/labels';
@@ -7,13 +8,14 @@ import { MoneyPipe } from '../../shared/money.pipe';
 import { LabelPipe } from '../../shared/label.pipe';
 import { StarsComponent } from '../../shared/stars.component';
 import { SearchPage, toggleInSet } from '../../shared/search-page';
+import { bookingParams } from '../../shared/booking-link';
 
 type Sort = 'RECOMMENDED' | 'PRICE' | 'RATING' | 'STARS';
 
 @Component({
   selector: 'th-hotel-results',
   standalone: true,
-  imports: [SearchFormComponent, MoneyPipe, LabelPipe, StarsComponent],
+  imports: [SearchFormComponent, MoneyPipe, LabelPipe, StarsComponent, RouterLink],
   templateUrl: './hotel-results.component.html',
   styleUrl: './hotel-results.component.scss'
 })
@@ -22,6 +24,7 @@ export class HotelResultsComponent {
   readonly page = new SearchPage<HotelResult>(['checkIn', 'checkOut'], (q, currency) =>
     this.api.searchHotels({ ...q, currency })
   );
+  readonly bookParams = computed(() => bookingParams('HOTEL', this.page.query()));
 
   readonly boards = entries(BOARD_LABELS);
   readonly types = entries(HOTEL_TYPE_LABELS);

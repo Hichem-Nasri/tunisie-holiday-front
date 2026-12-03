@@ -49,7 +49,7 @@
           <div class="result-price">
             <span class="price-big">{{ a.pricePerPerson | money: a.currency }}<span class="price-unit"> / pers.</span></span>
             <span class="muted small">Total : {{ a.totalPrice | money: a.currency }}</span>
-            <a class="btn btn-primary" [href]="a.redirectUrl" target="_blank" rel="noopener">Réserver</a>
+            <a class="btn btn-primary" [routerLink]="['/reserver', 'ACTIVITY', a.offerId]" [queryParams]="bookParams()">Réserver</a>
           </div>
         </article>
       } @empty {

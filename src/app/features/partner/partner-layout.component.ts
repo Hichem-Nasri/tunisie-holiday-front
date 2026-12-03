@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { PartnerBookingsStore } from './partner-bookings.store';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ALLOWED_TYPES, OFFER_CONFIGS } from './offer-config';
@@ -16,6 +17,10 @@ import { LabelPipe } from '../../shared/label.pipe';
           <span class="muted small">{{ partner()?.type | label: 'partnerType' }}</span>
         </div>
         <a routerLink="/partenaire" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Tableau de bord</a>
+        <a routerLink="/partenaire/reservations" routerLinkActive="active" class="with-count">
+          Réservations
+          @if (pendingCount() > 0) { <span class="count" [attr.aria-label]="pendingCount() + ' à traiter'">{{ pendingCount() }}</span> }
+        </a>
         @for (c of configs(); track c.slug) {
           <a [routerLink]="['/partenaire/offres', c.slug]" routerLinkActive="active">{{ c.title }}</a>
         }
@@ -42,12 +47,16 @@ import { LabelPipe } from '../../shared/label.pipe';
     .side a { padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: 15px; }
     .side a:hover { background: var(--bg); }
     .side a.active { background: var(--blue-soft); color: var(--blue-dark); }
+    .with-count { display: flex; justify-content: space-between; align-items: center; }
+    .count { background: var(--orange); color: var(--navy); border-radius: 999px; font-size: 12px; font-weight: 800; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
     .content { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
     @media (max-width: 720px) { .side { max-width: none; } }
   `]
 })
 export class PartnerLayoutComponent {
   private readonly auth = inject(AuthService);
+  private readonly store = inject(PartnerBookingsStore);
+  readonly pendingCount = this.store.pendingCount;
   readonly partner = computed(() => this.auth.user()?.partner);
   readonly hasAgencies = computed(() => ['CAR_RENTAL', 'AGENCY'].includes(this.partner()?.type ?? ''));
   readonly configs = computed(() => {
@@ -55,4 +64,8 @@ export class PartnerLayoutComponent {
     const allowed = type ? ALLOWED_TYPES[type] : [];
     return OFFER_CONFIGS.filter((c) => allowed.includes(c.type));
   });
+
+  constructor() {
+    this.store.load();
+  }
 }

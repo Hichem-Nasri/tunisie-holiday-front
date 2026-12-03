@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  ActivityResult, AdminStats, Agency, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
+  ActivityResult, AdminBookings, AdminStats, Agency, Booking, BookingQuote, PartnerBooking, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
   HotelResult, OfferType, Partner, PartnerOffer, PartnerStats, PartnerStatus, PickupLocation, RentalResult,
   SearchResponse, User
 } from './models';
@@ -124,6 +124,42 @@ export class ApiService {
 
   deleteAgency(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/partner/agencies/${id}`);
+  }
+
+  bookingQuote(query: Record<string, ParamValue>): Observable<BookingQuote> {
+    return this.http.get<BookingQuote>(`${this.base}/bookings/quote`, { params: this.params(query) });
+  }
+
+  createBooking(payload: Record<string, unknown>): Observable<Booking> {
+    return this.http.post<Booking>(`${this.base}/bookings`, payload);
+  }
+
+  booking(reference: string, token: string): Observable<Booking> {
+    return this.http.get<Booking>(`${this.base}/bookings/${encodeURIComponent(reference)}`, { params: this.params({ token }) });
+  }
+
+  retryBookingPayment(reference: string, token: string): Observable<Booking> {
+    return this.http.post<Booking>(`${this.base}/bookings/${encodeURIComponent(reference)}/payment`, null, { params: this.params({ token }) });
+  }
+
+  cancelBooking(reference: string, token: string): Observable<Booking> {
+    return this.http.post<Booking>(`${this.base}/bookings/${encodeURIComponent(reference)}/cancel`, null, { params: this.params({ token }) });
+  }
+
+  partnerBookings(): Observable<PartnerBooking[]> {
+    return this.http.get<PartnerBooking[]>(`${this.base}/partner/bookings`);
+  }
+
+  partnerBookingAction(id: number, action: 'confirm' | 'reject' | 'complete' | 'cancel', note?: string): Observable<PartnerBooking> {
+    return this.http.post<PartnerBooking>(`${this.base}/partner/bookings/${id}/${action}`, note === undefined ? null : { note });
+  }
+
+  adminBookings(): Observable<AdminBookings> {
+    return this.http.get<AdminBookings>(`${this.base}/admin/bookings`);
+  }
+
+  settleBooking(id: number): Observable<AdminBookings> {
+    return this.http.post<AdminBookings>(`${this.base}/admin/bookings/${id}/settle`, null);
   }
 
   adminStats(): Observable<AdminStats> {

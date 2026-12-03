@@ -85,7 +85,7 @@
           <div class="result-price">
             <div class="compare-title">Comparer {{ h.offers.length }} offre{{ h.offers.length > 1 ? 's' : '' }}</div>
             @for (o of expanded().has(h.hotelId) ? h.offers : h.offers.slice(0, 3); track o.offerId) {
-              <a class="offer-line" [href]="o.redirectUrl" target="_blank" rel="noopener">
+              <a class="offer-line" [routerLink]="['/reserver', 'HOTEL', o.offerId]" [queryParams]="bookParams()">
                 <span><span class="partner">{{ o.partnerName }}</span><span class="muted small">{{ o.board | label: 'board' }}{{ o.freeCancellation ? ' · annulation gratuite' : '' }}</span></span>
                 <strong>{{ o.totalPrice | money: o.currency }}</strong>
               </a>
@@ -96,7 +96,7 @@
             <div class="best muted small">Meilleur prix · {{ page.response()?.nights }} nuit{{ (page.response()?.nights ?? 0) > 1 ? 's' : '' }}</div>
             <span class="price-big">{{ h.bestTotal | money: h.currency }}</span>
             <span class="muted small">soit {{ h.bestPerNight | money: h.currency }} / nuit</span>
-            <a class="btn btn-primary" [href]="h.offers[0].redirectUrl" target="_blank" rel="noopener">Voir l'offre</a>
+            <a class="btn btn-primary" [routerLink]="['/reserver', 'HOTEL', h.offers[0].offerId]" [queryParams]="bookParams()">Réserver</a>
           </div>
         </article>
       } @empty {
@@ -105,7 +105,7 @@
           <p class="muted">Modifiez vos dates, la destination ou retirez des filtres.</p>
         </div>
       }
-      <p class="muted small">Prix indicatifs pour l'ensemble du séjour, confirmés sur le site du partenaire.</p>
+      <p class="muted small">Prix pour l'ensemble du séjour, réservation confirmée par l'hôtel partenaire.</p>
     }
   </section>
 </div>

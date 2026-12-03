@@ -11,6 +11,12 @@ import { AMENITY_LABELS, HOTEL_TYPE_LABELS, entries } from '../../core/labels';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ColumnDef, FieldDef, OfferConfig, configBySlug } from './offer-config';
+import { PICKUP_LOCATIONS } from '../../core/locations';
+
+interface Zone {
+  code: string;
+  label: string;
+}
 
 const UPPERCASE_KEYS = ['airlineCode', 'originCode', 'destinationCode', 'pickupCode'];
 
@@ -43,6 +49,10 @@ export class PartnerOffersComponent {
   readonly canPublish = computed(() => this.auth.user()?.partner?.status === 'ACTIVE');
   readonly hotelTypes = entries(HOTEL_TYPE_LABELS);
   readonly amenityOptions = Object.entries(AMENITY_LABELS).map(([value, label]) => ({ value, label }));
+  readonly zoneGroups = [
+    { title: 'Aéroports', items: PICKUP_LOCATIONS.filter((l) => l.airport) },
+    { title: 'Villes', items: PICKUP_LOCATIONS.filter((l) => !l.airport) }
+  ];
 
   form = new FormGroup<Record<string, FormControl>>({});
 
@@ -206,6 +216,36 @@ export class PartnerOffersComponent {
     return value === null || value === undefined ? '' : String(value);
   }
 
+  zones(key: string): Zone[] {
+    return (this.form.get(key)?.value as Zone[] | null) ?? [];
+  }
+
+  hasZone(key: string, code: string): boolean {
+    return this.zones(key).some((z) => z.code === code);
+  }
+
+  customZones(key: string): Zone[] {
+    return this.zones(key).filter((z) => !PICKUP_LOCATIONS.some((l) => l.code === z.code));
+  }
+
+  toggleZone(key: string, code: string, label: string): void {
+    const current = this.zones(key);
+    this.form.get(key)?.setValue(current.some((z) => z.code === code)
+      ? current.filter((z) => z.code !== code)
+      : [...current, { code, label }]);
+  }
+
+  addCustomZone(key: string, input: HTMLInputElement): void {
+    const label = input.value.trim();
+    if (!label) return;
+    const code = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '').slice(0, 20);
+    if (code.length >= 2 && !this.hasZone(key, code)) {
+      this.toggleZone(key, code, label);
+    }
+    input.value = '';
+  }
+
   isInvalid(key: string): boolean {
     const c = this.form.get(key);
     return !!c && c.invalid && c.touched;
@@ -214,12 +254,12 @@ export class PartnerOffersComponent {
   private buildForm(fields: FieldDef[], offer: PartnerOffer | null): FormGroup<Record<string, FormControl>> {
     const controls: Record<string, FormControl> = {};
     for (const f of fields) {
-      let value: unknown = offer ? offer[f.key] : f.default ?? (f.type === 'checkbox' ? false : '');
+      let value: unknown = offer ? offer[f.key] : f.default ?? (f.type === 'checkbox' ? false : f.type === 'zones' ? [] : '');
       if (f.type === 'datetime' && typeof value === 'string') {
         value = value.slice(0, 16);
       }
       if (value === null || value === undefined) {
-        value = f.type === 'checkbox' ? false : '';
+        value = f.type === 'checkbox' ? false : f.type === 'zones' ? [] : '';
       }
       const validators: ValidatorFn[] = [];
       if (f.required && f.type !== 'checkbox') validators.push(Validators.required);
@@ -240,6 +280,8 @@ export class PartnerOffersComponent {
         payload[f.key] = value === '' || value === null ? null : Number(value);
       } else if (f.type === 'checkbox') {
         payload[f.key] = !!value;
+      } else if (f.type === 'zones') {
+        payload[f.key] = Array.isArray(value) ? value : [];
       } else if (typeof value === 'string') {
         const trimmed = value.trim();
         payload[f.key] = trimmed === '' ? null : UPPERCASE_KEYS.includes(f.key) ? trimmed.toUpperCase() : trimmed;

@@ -57,7 +57,7 @@
           <div class="result-price">
             <span class="price-big">{{ r.totalPrice | money: r.currency }}</span>
             <span class="muted small">soit {{ r.pricePerNight | money: r.currency }} / nuit</span>
-            <a class="btn btn-primary" [href]="r.redirectUrl" target="_blank" rel="noopener">Voir l'offre</a>
+            <a class="btn btn-primary" [routerLink]="['/reserver', 'RENTAL', r.offerId]" [queryParams]="bookParams()">Réserver</a>
           </div>
         </article>
       } @empty {

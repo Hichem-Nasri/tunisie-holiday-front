@@ -1,0 +1,31 @@
+.booking { padding-top: 24px; padding-bottom: 56px; }
+.back { font-weight: 600; text-decoration: none; }
+h1 { font-size: 32px; font-weight: 900; margin: 8px 0 20px; }
+.layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.form-card { flex: 999 1 520px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.form-card h2 { font-size: 20px; font-weight: 900; margin-top: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.wide { grid-column: 1 / -1; }
+.pay-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pay { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--field); border-radius: 14px; padding: 14px; cursor: pointer; }
+.pay > span { display: flex; flex-direction: column; gap: 4px; }
+.pay.selected { border-color: var(--blue); background: var(--blue-soft); }
+.pay.disabled { opacity: .55; cursor: not-allowed; }
+.pay input { margin-top: 4px; accent-color: var(--blue); }
+.terms { align-items: flex-start; }
+.summary { flex: 1 1 320px; max-width: 420px; overflow: hidden; position: sticky; top: 16px; }
+.photo { width: 100%; height: 200px; object-fit: cover; display: block; }
+.summary-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.summary-body h2 { font-size: 20px; font-weight: 900; }
+.loc { font-weight: 600; color: var(--blue-dark); }
+.details { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.dates { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 4px 0; font-size: 14px; }
+.dates dt { color: var(--muted); }
+.dates dd { margin: 0; font-weight: 600; text-transform: capitalize; }
+.line { font-size: 14px; color: var(--muted); }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 10px; font-size: 18px; }
+.total strong { font: 900 26px var(--font-title); }
+.cond summary { cursor: pointer; color: var(--blue); font-weight: 600; font-size: 14px; }
+.cond p { white-space: pre-line; font-size: 14px; margin-top: 6px; }
+.reassure { border-top: 1px solid var(--line); padding-top: 10px; }
+@media (max-width: 860px) { .summary { position: static; max-width: none; order: -1; } }

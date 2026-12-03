@@ -170,12 +170,18 @@ export interface CarResult {
   pickupLabel: string;
   agencyName?: string;
   agencyAddress?: string;
-  agencyPhone?: string;
   openingHours?: string;
   pricePerDay: number;
   totalPrice: number;
   currency: string;
   redirectUrl: string;
+  minLicenseYears: number;
+  minRentalDays: number;
+  depositAmount?: number;
+  rentalConditions?: string;
+  deliveryZones: string[];
+  delivered: boolean;
+  seasonalPricing: boolean;
 }
 
 export interface PickupLocation {
@@ -284,4 +290,134 @@ export interface Agency {
   airport: boolean;
   active: boolean;
   vehicles: number;
+}
+
+export type BookingStatus = 'AWAITING_PAYMENT' | 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+export type PaymentMethod = 'ONSITE' | 'ONLINE';
+export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
+
+export interface PickupChoice {
+  code: string;
+  label: string;
+  delivery: boolean;
+}
+
+export interface BookingQuote {
+  offerType: OfferType;
+  offerId: number;
+  partnerName: string;
+  offerLabel: string;
+  locationLabel?: string;
+  details: string[];
+  imageUrl?: string;
+  pickupChoices: PickupChoice[];
+  pickupCode?: string;
+  conditions?: string;
+  startDate: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  units: number;
+  unitLabel: string;
+  guests: number;
+  rooms?: number;
+  unitPrice: number;
+  totalAmount: number;
+  currency: string;
+  onlinePaymentAvailable: boolean;
+  onlineAmount?: number;
+  onlineCurrency?: string;
+}
+
+export interface Booking {
+  reference: string;
+  accessToken: string;
+  status: BookingStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  offerType: OfferType;
+  offerId: number;
+  partnerName: string;
+  offerLabel: string;
+  locationLabel?: string;
+  startDate: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  units: number;
+  guests: number;
+  rooms?: number;
+  customerName: string;
+  unitPrice: number;
+  totalAmount: number;
+  currency: string;
+  onlineAmount?: number;
+  onlineCurrency?: string;
+  partnerNote?: string;
+  createdAt: string;
+  checkoutUrl?: string;
+}
+
+export interface PartnerBooking {
+  id: number;
+  reference: string;
+  status: BookingStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  offerType: OfferType;
+  offerLabel: string;
+  locationLabel?: string;
+  startDate: string;
+  endDate?: string;
+  startTime?: string;
+  endTime?: string;
+  units: number;
+  guests: number;
+  rooms?: number;
+  customerName: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  customerMessage?: string;
+  totalAmount: number;
+  currency: string;
+  commissionAmount: number;
+  partnerAmount: number;
+  partnerNote?: string;
+  createdAt: string;
+  decidedAt?: string;
+  settledAt?: string;
+}
+
+export interface AdminBooking {
+  id: number;
+  reference: string;
+  status: BookingStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  partnerName: string;
+  offerType: OfferType;
+  offerLabel: string;
+  startDate: string;
+  customerName: string;
+  totalAmount: number;
+  currency: string;
+  commissionAmount: number;
+  partnerAmount: number;
+  onlineAmount?: number;
+  onlineCurrency?: string;
+  createdAt: string;
+  settledAt?: string;
+}
+
+export interface FinanceLine {
+  currency: string;
+  commissionsEarned: number;
+  commissionsToCollect: number;
+  payoutsToPartners: number;
+  bookings: number;
+}
+
+export interface AdminBookings {
+  bookings: AdminBooking[];
+  finance: FinanceLine[];
 }

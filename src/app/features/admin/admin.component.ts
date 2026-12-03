@@ -3,17 +3,18 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { CurrencyService } from '../../core/currency.service';
-import { AdminStats, Currency, Destination, Partner, PartnerStatus } from '../../core/models';
+import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, Destination, Partner, PartnerStatus } from '../../core/models';
+import { MoneyPipe } from '../../shared/money.pipe';
 import { errorMessage } from '../../core/errors';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ClickChartComponent } from '../../shared/click-chart.component';
 
-type Tab = 'overview' | 'partners' | 'destinations' | 'currencies';
+type Tab = 'overview' | 'bookings' | 'partners' | 'destinations' | 'currencies';
 
 @Component({
   selector: 'th-admin',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, LabelPipe, ClickChartComponent],
+  imports: [DatePipe, ReactiveFormsModule, LabelPipe, ClickChartComponent, MoneyPipe],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.scss'
 })
@@ -33,6 +34,15 @@ export class AdminComponent {
   readonly currencies = signal<Currency[]>([]);
   readonly rateDrafts = signal<Record<string, number>>({});
   readonly editingDestination = signal<number | null | 'new'>(null);
+  readonly bookingData = signal<AdminBookings | null>(null);
+  readonly bookingStatusLabels: Record<BookingStatus, string> = {
+    AWAITING_PAYMENT: 'Paiement en cours',
+    PENDING: 'À confirmer',
+    CONFIRMED: 'Confirmée',
+    REJECTED: 'Refusée',
+    CANCELLED: 'Annulée',
+    COMPLETED: 'Terminée'
+  };
 
   readonly destinationForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -48,6 +58,7 @@ export class AdminComponent {
 
   readonly tabs: { id: Tab; label: string }[] = [
     { id: 'overview', label: 'Vue d\'ensemble' },
+    { id: 'bookings', label: 'Réservations' },
     { id: 'partners', label: 'Partenaires' },
     { id: 'destinations', label: 'Destinations' },
     { id: 'currencies', label: 'Devises' }
@@ -64,6 +75,25 @@ export class AdminComponent {
     this.tab.set(tab);
     this.error.set(null);
     this.notice.set(null);
+    if (tab === 'bookings') {
+      this.loadBookings();
+    }
+  }
+
+  loadBookings(): void {
+    this.api.adminBookings().subscribe({ next: (b) => this.bookingData.set(b), error: (e) => this.error.set(errorMessage(e)) });
+  }
+
+  settle(b: AdminBooking): void {
+    this.api.settleBooking(b.id).subscribe({ next: (d) => this.bookingData.set(d), error: (e) => this.error.set(errorMessage(e)) });
+  }
+
+  settleLabel(b: AdminBooking): string | null {
+    if (b.status !== 'CONFIRMED' && b.status !== 'COMPLETED') return null;
+    if (b.paymentMethod === 'ONLINE') {
+      return b.paymentStatus === 'PAID' ? (b.settledAt ? 'Reversé' : 'À reverser') : null;
+    }
+    return b.status === 'COMPLETED' ? (b.settledAt ? 'Commission encaissée' : 'Commission à encaisser') : null;
   }
 
   loadStats(): void {

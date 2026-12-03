@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { ActivityCategory, ActivityResult } from '../../core/models';
@@ -7,11 +8,12 @@ import { SearchFormComponent } from '../search/search-form.component';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { LabelPipe } from '../../shared/label.pipe';
 import { SearchPage } from '../../shared/search-page';
+import { bookingParams } from '../../shared/booking-link';
 
 @Component({
   selector: 'th-activity-results',
   standalone: true,
-  imports: [SearchFormComponent, MoneyPipe, LabelPipe, DecimalPipe],
+  imports: [SearchFormComponent, MoneyPipe, LabelPipe, DecimalPipe, RouterLink],
   templateUrl: './activity-results.component.html',
   styleUrl: '../../shared/listing.scss'
 })
@@ -20,6 +22,7 @@ export class ActivityResultsComponent {
   readonly page = new SearchPage<ActivityResult>(['participants'], (q, currency) =>
     this.api.searchActivities({ ...q, currency })
   );
+  readonly bookParams = computed(() => bookingParams('ACTIVITY', this.page.query()));
 
   readonly categories = entries(ACTIVITY_LABELS);
   readonly category = signal<ActivityCategory | 'ALL'>('ALL');

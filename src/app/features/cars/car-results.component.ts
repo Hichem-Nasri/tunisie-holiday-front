@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { CarCategory, CarResult, Transmission } from '../../core/models';
 import { CAR_CATEGORY_LABELS, entries } from '../../core/labels';
@@ -6,11 +7,12 @@ import { SearchFormComponent } from '../search/search-form.component';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { LabelPipe } from '../../shared/label.pipe';
 import { SearchPage, toggleInSet } from '../../shared/search-page';
+import { bookingParams } from '../../shared/booking-link';
 
 @Component({
   selector: 'th-car-results',
   standalone: true,
-  imports: [SearchFormComponent, MoneyPipe, LabelPipe],
+  imports: [SearchFormComponent, MoneyPipe, LabelPipe, RouterLink],
   templateUrl: './car-results.component.html',
   styleUrl: './car-results.component.scss'
 })
@@ -20,6 +22,7 @@ export class CarResultsComponent {
     this.api.searchCars({ ...q, currency })
   );
 
+  readonly bookParams = computed(() => bookingParams('CAR', this.page.query()));
   readonly categories = entries(CAR_CATEGORY_LABELS);
   readonly category = signal<CarCategory | 'ALL'>('ALL');
   readonly transmissions = signal<Set<Transmission>>(new Set());

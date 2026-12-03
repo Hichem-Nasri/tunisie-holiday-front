@@ -1,0 +1,142 @@
+<div class="container booking">
+  <a class="back" [routerLink]="backLink()">← Retour aux résultats</a>
+  <h1>Réserver</h1>
+
+  <div class="layout">
+    <section class="card form-card">
+      <h2>1. Votre {{ type() === 'CAR' ? 'location' : type() === 'ACTIVITY' ? 'activité' : 'séjour' }}</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="b-start">{{ type() === 'CAR' ? 'Prise en charge' : type() === 'ACTIVITY' ? 'Date' : 'Arrivée' }}</label>
+          <input id="b-start" type="date" [(ngModel)]="stay.startDate" (change)="refresh()">
+        </div>
+        @if (hasTimes()) {
+          <div class="field">
+            <label for="b-start-t">Heure</label>
+            <input id="b-start-t" type="time" [(ngModel)]="stay.startTime" (change)="refresh()">
+          </div>
+        }
+        @if (hasEnd()) {
+          <div class="field">
+            <label for="b-end">{{ type() === 'CAR' ? 'Restitution' : 'Départ' }}</label>
+            <input id="b-end" type="date" [(ngModel)]="stay.endDate" (change)="refresh()">
+          </div>
+        }
+        @if (hasTimes()) {
+          <div class="field">
+            <label for="b-end-t">Heure</label>
+            <input id="b-end-t" type="time" [(ngModel)]="stay.endTime" (change)="refresh()">
+          </div>
+        }
+        @if (type() === 'HOTEL') {
+          <div class="field">
+            <label for="b-rooms">Chambres</label>
+            <input id="b-rooms" type="number" min="1" max="10" [(ngModel)]="stay.rooms" (change)="refresh()">
+          </div>
+        }
+        @if (type() !== 'CAR') {
+          <div class="field">
+            <label for="b-guests">{{ guestsLabel() }}</label>
+            <input id="b-guests" type="number" min="1" max="30" [(ngModel)]="stay.guests" (change)="refresh()">
+          </div>
+        }
+        @if (type() === 'CAR' && (quote()?.pickupChoices?.length ?? 0) > 1) {
+          <div class="field wide">
+            <label for="b-pickup">Où récupérer le véhicule ?</label>
+            <select id="b-pickup" [(ngModel)]="stay.pickupCode" (change)="refresh()">
+              @for (c of quote()?.pickupChoices ?? []; track c.code) {
+                <option [value]="c.code">{{ c.delivery ? 'Livraison — ' : 'En agence — ' }}{{ c.label }}</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+      @if (quoteError()) {
+        <div class="alert alert-error" role="alert">{{ quoteError() }}</div>
+      }
+
+      <h2>2. Vos coordonnées</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="b-name">Nom et prénom *</label>
+          <input id="b-name" [(ngModel)]="customer.name" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="b-email">E-mail *</label>
+          <input id="b-email" type="email" [(ngModel)]="customer.email" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="b-phone">Téléphone (WhatsApp) *</label>
+          <input id="b-phone" type="tel" [(ngModel)]="customer.phone" autocomplete="tel" placeholder="+216 … ou +33 …">
+        </div>
+        <div class="field wide">
+          <label for="b-msg">Message (facultatif)</label>
+          <textarea id="b-msg" [(ngModel)]="customer.message" rows="3" placeholder="N° de vol, heure d'arrivée, siège bébé…"></textarea>
+        </div>
+      </div>
+
+      <h2>3. Paiement</h2>
+      <div class="pay-options" role="radiogroup" aria-label="Mode de paiement">
+        <label class="pay" [class.selected]="payment === 'ONSITE'">
+          <input type="radio" name="payment" value="ONSITE" [(ngModel)]="payment">
+          <span><strong>Payer sur place</strong><span class="muted small">Vous réglez directement le jour J. Aucun paiement maintenant.</span></span>
+        </label>
+        <label class="pay" [class.selected]="payment === 'ONLINE'" [class.disabled]="!quote()?.onlinePaymentAvailable">
+          <input type="radio" name="payment" value="ONLINE" [(ngModel)]="payment" [disabled]="!quote()?.onlinePaymentAvailable">
+          <span>
+            <strong>Payer en ligne par carte</strong>
+            @if (quote()?.onlinePaymentAvailable) {
+              <span class="muted small">Paiement sécurisé par Stripe : {{ quote()?.onlineAmount | money: quote()?.onlineCurrency ?? 'EUR': 2 }}. Remboursé intégralement si la réservation n'est pas confirmée.</span>
+            } @else {
+              <span class="muted small">Bientôt disponible.</span>
+            }
+          </span>
+        </label>
+      </div>
+
+      <label class="check terms"><input type="checkbox" [(ngModel)]="accepted"> J'accepte les conditions de réservation et la transmission de ma demande au partenaire via Tunisie-Holidays.com.</label>
+
+      @if (submitError()) {
+        <div class="alert alert-error" role="alert">{{ submitError() }}</div>
+      }
+      <button type="button" class="btn btn-primary btn-block" (click)="submit()" [disabled]="submitting() || loading() || !quote()">
+        {{ submitting() ? 'Envoi…' : payment === 'ONLINE' ? 'Payer et réserver' : 'Confirmer ma réservation' }}
+      </button>
+    </section>
+
+    <aside class="card summary">
+      @if (loading() && !quote()) {
+        <div class="skeleton" style="height: 320px"></div>
+      } @else if (quote(); as q) {
+        @if (q.imageUrl) { <img [src]="q.imageUrl" [alt]="q.offerLabel" class="photo"> }
+        <div class="summary-body">
+          <h2>{{ q.offerLabel }}</h2>
+          <div class="muted small">Proposé par {{ q.partnerName }}</div>
+          @if (q.locationLabel) { <div class="loc">{{ q.locationLabel }}</div> }
+          <ul class="details">
+            @for (d of q.details; track d) { <li>{{ d }}</li> }
+          </ul>
+          <dl class="dates">
+            <dt>{{ q.endDate ? 'Du' : 'Le' }}</dt>
+            <dd>{{ q.startDate | date: 'EEE d MMM y' }}{{ q.startTime ? ' à ' + q.startTime.slice(0, 5) : '' }}</dd>
+            @if (q.endDate) {
+              <dt>Au</dt>
+              <dd>{{ q.endDate | date: 'EEE d MMM y' }}{{ q.endTime ? ' à ' + q.endTime.slice(0, 5) : '' }}</dd>
+            }
+          </dl>
+          <div class="line"><span>{{ q.units }} {{ q.unitLabel }}{{ q.units > 1 ? 's' : '' }} × {{ q.unitPrice | money: q.currency: 2 }}</span></div>
+          <div class="total"><span>Total</span><strong>{{ q.totalAmount | money: q.currency: 2 }}</strong></div>
+          @if (q.conditions) {
+            <details class="cond">
+              <summary>Conditions particulières</summary>
+              <p>{{ q.conditions }}</p>
+            </details>
+          }
+          <p class="muted small reassure">Réservation gérée par Tunisie-Holidays.com : vous recevez une confirmation par e-mail dès que le partenaire valide.</p>
+        </div>
+      } @else {
+        <div class="summary-body"><p class="muted">Offre indisponible.</p></div>
+      }
+    </aside>
+  </div>
+</div>

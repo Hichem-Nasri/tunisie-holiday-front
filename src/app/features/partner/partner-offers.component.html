@@ -72,8 +72,35 @@
             @case ('textarea') {
               <div class="field wide">
                 <label [for]="'f-' + f.key">{{ f.label }}</label>
-                <textarea [id]="'f-' + f.key" [formControlName]="f.key"></textarea>
+                <textarea [id]="'f-' + f.key" [formControlName]="f.key" [placeholder]="f.placeholder ?? ''" rows="3"></textarea>
               </div>
+            }
+            @case ('zones') {
+              <fieldset class="field wide zones">
+                <legend>{{ f.label }}</legend>
+                <p class="small muted">Lieux où vous livrez et reprenez le véhicule, en plus de votre agence. Le véhicule apparaîtra aussi dans les recherches de ces lieux.</p>
+                <div class="zone-groups">
+                  @for (g of zoneGroups; track g.title) {
+                    <div>
+                      <h4>{{ g.title }}</h4>
+                      @for (z of g.items; track z.code) {
+                        <label class="check"><input type="checkbox" [checked]="hasZone(f.key, z.code)" (change)="toggleZone(f.key, z.code, z.label)"> {{ z.label }}</label>
+                      }
+                    </div>
+                  }
+                </div>
+                @if (customZones(f.key).length) {
+                  <div class="chips">
+                    @for (z of customZones(f.key); track z.code) {
+                      <span class="chip">{{ z.label }} <button type="button" (click)="toggleZone(f.key, z.code, z.label)" [attr.aria-label]="'Retirer ' + z.label">×</button></span>
+                    }
+                  </div>
+                }
+                <div class="zone-add">
+                  <input #zoneInput type="text" placeholder="Autre zone (ex. Gammarth, Sidi Bou Saïd)" (keydown.enter)="$event.preventDefault(); addCustomZone(f.key, zoneInput)">
+                  <button type="button" class="btn btn-ghost" (click)="addCustomZone(f.key, zoneInput)">Ajouter</button>
+                </div>
+              </fieldset>
             }
             @default {
               <div class="field" [class.wide]="f.wide">
@@ -173,7 +200,7 @@
                 @for (col of c.columns; track col.key) {
                   <td>
                     @switch (col.format) {
-                      @case ('money') { {{ asNumber(cell(o, col)) | money: asString(o['currency']): 2 }} }
+                      @case ('money') { @if (cell(o, col) === null || cell(o, col) === undefined) { — } @else { {{ asNumber(cell(o, col)) | money: asString(o['currency']): 2 }} } }
                       @case ('datetime') { {{ asString(cell(o, col)) | date: 'dd/MM/yy HH:mm' }} }
                       @case ('label') { {{ asString(cell(o, col)) | label: col.dictionary ?? '' }} }
                       @default { {{ asString(cell(o, col)) }} }

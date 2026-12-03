@@ -70,21 +70,39 @@
             <div class="conditions">
               {{ c.unlimitedMileage ? 'Kilométrage illimité' : 'Kilométrage limité' }}{{ c.freeCancellation ? ' · Annulation gratuite' : '' }}
             </div>
+            <ul class="rules">
+              <li>Conducteur {{ c.minDriverAge }} ans min., permis depuis {{ c.minLicenseYears }} an{{ c.minLicenseYears > 1 ? 's' : '' }}</li>
+              @if (c.minRentalDays > 1) { <li>Location {{ c.minRentalDays }} jours minimum</li> }
+              @if (c.depositAmount) { <li>Caution {{ c.depositAmount | money: c.currency: 0 }}</li> }
+            </ul>
             <div class="agency">
-              <strong>{{ c.agencyName || c.partnerName }}</strong> <span class="muted">· {{ c.pickupLabel }} · conducteur {{ c.minDriverAge }} ans min.</span>
-              @if (c.agencyAddress || c.agencyPhone || c.openingHours) {
+              @if (c.delivered) {
+                <span class="badge badge-green">Livraison</span> <strong>{{ c.pickupLabel }}</strong> <span class="muted">· par {{ c.agencyName || c.partnerName }}</span>
+              } @else {
+                <strong>{{ c.agencyName || c.partnerName }}</strong> <span class="muted">· {{ c.pickupLabel }}</span>
+              }
+              @if (!c.delivered && (c.agencyAddress || c.openingHours)) {
                 <div class="muted small">
                   @if (c.agencyAddress) { <span>{{ c.agencyAddress }}</span> }
-                  @if (c.agencyPhone) { <span> · <a [href]="'tel:' + c.agencyPhone">{{ c.agencyPhone }}</a></span> }
                   @if (c.openingHours) { <span> · {{ c.openingHours }}</span> }
                 </div>
               }
+              @if (c.deliveryZones.length) {
+                <div class="small zones">Livraison possible : {{ c.deliveryZones.join(', ') }}</div>
+              }
             </div>
+            @if (c.rentalConditions) {
+              <details class="small cond">
+                <summary>Conditions de location</summary>
+                <p>{{ c.rentalConditions }}</p>
+              </details>
+            }
           </div>
           <div class="result-price">
             <span class="price-big">{{ c.pricePerDay | money: c.currency }}<span class="price-unit"> / jour</span></span>
             <span class="muted small">Total {{ page.response()?.days }} jours : {{ c.totalPrice | money: c.currency }}</span>
-            <a class="btn btn-primary" [href]="c.redirectUrl" target="_blank" rel="noopener">Réserver</a>
+            @if (c.seasonalPricing) { <span class="muted small">Tarif été / hiver appliqué</span> }
+            <a class="btn btn-primary" [routerLink]="['/reserver', 'CAR', c.offerId]" [queryParams]="bookParams()">Réserver</a>
           </div>
         </article>
       } @empty {

@@ -133,6 +133,68 @@
       </div>
     }
 
+    @case ('bookings') {
+      @if (bookingData(); as d) {
+        <div class="kpis">
+          @for (f of d.finance; track f.currency) {
+            <div class="card kpi"><span class="muted small">Commissions gagnées ({{ f.currency }}) · {{ f.bookings }} réservation{{ f.bookings > 1 ? 's' : '' }}</span><strong>{{ f.commissionsEarned | money: f.currency: 2 }}</strong></div>
+            <div class="card kpi"><span class="muted small">Commissions à encaisser (paiement sur place)</span><strong>{{ f.commissionsToCollect | money: f.currency: 2 }}</strong></div>
+            <div class="card kpi"><span class="muted small">À reverser aux partenaires (paiement en ligne)</span><strong>{{ f.payoutsToPartners | money: f.currency: 2 }}</strong></div>
+          } @empty {
+            <div class="card kpi"><span class="muted small">Commissions gagnées</span><strong>0</strong></div>
+          }
+        </div>
+        <div class="card">
+          @if (d.bookings.length) {
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Réf.</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Partenaire</th>
+                    <th scope="col">Offre</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Paiement</th>
+                    <th scope="col">Montant</th>
+                    <th scope="col">Commission 7 %</th>
+                    <th scope="col">Solde</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (b of d.bookings; track b.id) {
+                    <tr>
+                      <td><strong>{{ b.reference }}</strong><div class="muted small">{{ b.createdAt | date: 'dd/MM/yy' }}</div></td>
+                      <td>{{ b.startDate | date: 'dd/MM/yy' }}</td>
+                      <td>{{ b.partnerName }}</td>
+                      <td>{{ b.offerLabel }}</td>
+                      <td>{{ b.customerName }}</td>
+                      <td>{{ bookingStatusLabels[b.status] }}</td>
+                      <td>{{ b.paymentMethod === 'ONLINE' ? 'En ligne' : 'Sur place' }}{{ b.paymentStatus === 'REFUNDED' ? ' (remboursé)' : '' }}</td>
+                      <td>{{ b.totalAmount | money: b.currency: 2 }}</td>
+                      <td>{{ b.commissionAmount | money: b.currency: 2 }}</td>
+                      <td>
+                        @if (settleLabel(b); as label) {
+                          <button type="button" class="btn btn-sm" [class.btn-ghost]="!!b.settledAt" [class.btn-blue]="!b.settledAt" (click)="settle(b)"
+                            [title]="b.settledAt ? 'Cliquer pour annuler' : 'Marquer comme réglé'">
+                            {{ b.settledAt ? '✓ ' + label : label }}
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="empty"><h2>Aucune réservation pour le moment</h2></div>
+          }
+        </div>
+      } @else {
+        <div class="skeleton" style="height: 240px"></div>
+      }
+    }
     @case ('currencies') {
       <div class="card">
         <p class="muted small pad">Taux de conversion utilisés pour afficher les prix : valeur en dinars (TND) d'une unité de chaque devise. Mettez-les à jour régulièrement.</p>

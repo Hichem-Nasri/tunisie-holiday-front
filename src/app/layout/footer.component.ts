@@ -30,7 +30,7 @@ import { FEATURES } from '../core/features';
         </nav>
         <div>
           <strong>Comment ça marche ?</strong>
-          <p>Tunisie-Holidays compare les offres de ses partenaires. La réservation se fait directement sur le site du partenaire choisi.</p>
+          <p>Tunisie-Holidays compare les offres de ses partenaires. Vous réservez directement sur le site, en payant sur place ou en ligne par carte, et le partenaire confirme votre réservation.</p>
         </div>
       </div>
       <div class="container copy">

@@ -12,3 +12,13 @@ h1 { font-size: 28px; font-weight: 900; }
 .invalid { border-color: var(--red) !important; }
 tr.inactive td { color: var(--muted); }
 .row-actions { white-space: nowrap; text-align: right; .btn { margin-left: 6px; min-height: 36px; } }
+
+.zones { border: 1.5px solid var(--field); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.zones legend { font-weight: 800; padding: 0 6px; }
+.zone-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.zone-groups h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+.zone-groups .check { display: flex; margin: 2px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: #EEF3FB; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+.chip button { border: 0; background: transparent; font-size: 16px; cursor: pointer; line-height: 1; }
+.zone-add { display: flex; gap: 8px; flex-wrap: wrap; input { flex: 1 1 260px; } }
