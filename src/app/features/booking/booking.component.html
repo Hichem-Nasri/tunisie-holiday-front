@@ -107,7 +107,8 @@
     <aside class="card summary">
       @if (loading() && !quote()) {
         <div class="skeleton" style="height: 320px"></div>
-      } @else if (quote(); as q) {
+      }
+      @if (quote(); as q) {
         @if (q.imageUrl) { <img [src]="q.imageUrl" [alt]="q.offerLabel" class="photo"> }
         <div class="summary-body">
           <h2>{{ q.offerLabel }}</h2>
@@ -134,7 +135,8 @@
           }
           <p class="muted small reassure">Réservation gérée par Tunisie-Holidays.com : vous recevez une confirmation par e-mail dès que le partenaire valide.</p>
         </div>
-      } @else {
+      }
+      @if (!loading() && !quote()) {
         <div class="summary-body"><p class="muted">Offre indisponible.</p></div>
       }
     </aside>

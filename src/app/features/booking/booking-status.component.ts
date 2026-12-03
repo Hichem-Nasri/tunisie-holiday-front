@@ -23,7 +23,8 @@ const STATUS: Record<BookingStatus, { label: string; tone: string; text: string 
     <div class="container status-page">
       @if (loading() && !booking()) {
         <div class="skeleton" style="height: 320px"></div>
-      } @else if (booking(); as b) {
+      }
+      @if (booking(); as b) {
         <div class="card status-card">
           @if (paymentCancelled() && b.status === 'AWAITING_PAYMENT') {
             <div class="alert alert-info">Le paiement a été interrompu. Votre réservation n'est pas encore envoyée au partenaire.</div>
@@ -79,7 +80,8 @@ const STATUS: Record<BookingStatus, { label: string; tone: string; text: string 
           </div>
           <p class="muted small">Conservez ce lien : il permet de suivre votre réservation. Une question ? Écrivez à partenariat&#64;tunisie-holidays.com en indiquant votre référence.</p>
         </div>
-      } @else {
+      }
+      @if (!loading() && !booking()) {
         <div class="card empty">
           <h1>Réservation introuvable</h1>
           <p class="muted">{{ error() || 'Vérifiez le lien reçu par e-mail.' }}</p>
