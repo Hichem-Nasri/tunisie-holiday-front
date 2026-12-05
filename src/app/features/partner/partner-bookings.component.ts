@@ -58,6 +58,7 @@ const STATUS_LABELS: Record<BookingStatus, { label: string; tone: string }> = {
           <dt>{{ b.endDate ? 'Du' : 'Le' }}</dt><dd>{{ b.startDate | date: 'EEE d MMM y' }}{{ b.startTime ? ' à ' + b.startTime.slice(0, 5) : '' }}</dd>
           @if (b.endDate) { <dt>Au</dt><dd>{{ b.endDate | date: 'EEE d MMM y' }}{{ b.endTime ? ' à ' + b.endTime.slice(0, 5) : '' }}</dd> }
           @if (b.locationLabel) { <dt>Lieu</dt><dd>{{ b.locationLabel }}</dd> }
+          @if (b.returnLabel) { <dt>Retour</dt><dd>{{ b.returnLabel }}</dd> }
           <dt>Client</dt>
           <dd>
             {{ b.customerName }}

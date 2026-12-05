@@ -21,6 +21,9 @@ import { LabelPipe } from '../../shared/label.pipe';
           Réservations
           @if (pendingCount() > 0) { <span class="count" [attr.aria-label]="pendingCount() + ' à traiter'">{{ pendingCount() }}</span> }
         </a>
+        @if (managesHotels()) {
+          <a routerLink="/partenaire/hotels" routerLinkActive="active">Mes hôtels</a>
+        }
         @for (c of configs(); track c.slug) {
           <a [routerLink]="['/partenaire/offres', c.slug]" routerLinkActive="active">{{ c.title }}</a>
         }
@@ -58,6 +61,7 @@ export class PartnerLayoutComponent {
   private readonly store = inject(PartnerBookingsStore);
   readonly pendingCount = this.store.pendingCount;
   readonly partner = computed(() => this.auth.user()?.partner);
+  readonly managesHotels = computed(() => ['HOTEL', 'AGENCY'].includes(this.partner()?.type ?? ''));
   readonly hasAgencies = computed(() => ['CAR_RENTAL', 'AGENCY'].includes(this.partner()?.type ?? ''));
   readonly configs = computed(() => {
     const type = this.partner()?.type;

@@ -15,8 +15,9 @@
     </div>
     <div class="filter-group">
       <div class="filter-group-title">Équipements</div>
-      <label class="check"><input type="checkbox" [checked]="pool()" (change)="pool.set(!pool())"> Piscine</label>
-      <label class="check"><input type="checkbox" [checked]="seaView()" (change)="seaView.set(!seaView())"> Vue mer</label>
+      @for (a of amenityOptions; track a.value) {
+        <label class="check"><input type="checkbox" [checked]="selectedAmenities().has(a.value)" (change)="toggleAmenity(a.value)"> {{ a.label }}</label>
+      }
     </div>
   </aside>
 
@@ -47,9 +48,7 @@
               <li>{{ r.capacity }} voyageurs</li>
               <li>{{ r.bedrooms }} chambre{{ r.bedrooms > 1 ? 's' : '' }}</li>
               <li>{{ r.bathrooms }} salle{{ r.bathrooms > 1 ? 's' : '' }} de bain</li>
-              @if (r.pool) { <li>Piscine</li> }
-              @if (r.seaView) { <li>Vue mer</li> }
-              @if (r.wifi) { <li>Wi-Fi</li> }
+              @for (a of r.amenities; track a) { <li>{{ amenityLabels[a] ?? a }}</li> }
             </ul>
             @if (r.description) { <p class="desc">{{ r.description }}</p> }
             <div class="partner-line"><strong>{{ r.partnerName }}</strong> <span class="muted">· {{ r.minNights }} nuit{{ r.minNights > 1 ? 's' : '' }} minimum</span></div>

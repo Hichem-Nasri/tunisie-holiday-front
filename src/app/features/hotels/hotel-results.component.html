@@ -66,10 +66,10 @@
 
       @for (h of filtered(); track h.hotelId) {
         <article class="card result-card">
-          <img class="result-media" [src]="h.imageUrl || 'assets/img/pool.svg'" [alt]="h.name" loading="lazy">
+          <a class="media-link" [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()"><img class="result-media" [src]="h.imageUrl || 'assets/img/pool.svg'" [alt]="h.name" loading="lazy"></a>
           <div class="result-body">
             <th-stars [count]="h.stars" />
-            <h2 class="name">{{ h.name }}</h2>
+            <h2 class="name"><a [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()">{{ h.name }}</a></h2>
             <div class="muted small">{{ h.locationLabel || h.destination }} · {{ h.type | label: 'hotelType' }}</div>
             <div class="tags">
               @for (a of h.amenities; track a) {
@@ -83,20 +83,24 @@
             </div>
           </div>
           <div class="result-price">
-            <div class="compare-title">Comparer {{ h.offers.length }} offre{{ h.offers.length > 1 ? 's' : '' }}</div>
+            <div class="compare-title">{{ h.offers.length }} chambre{{ h.offers.length > 1 ? 's' : '' }} disponible{{ h.offers.length > 1 ? 's' : '' }}</div>
             @for (o of expanded().has(h.hotelId) ? h.offers : h.offers.slice(0, 3); track o.offerId) {
               <a class="offer-line" [routerLink]="['/reserver', 'HOTEL', o.offerId]" [queryParams]="bookParams()">
-                <span><span class="partner">{{ o.partnerName }}</span><span class="muted small">{{ o.board | label: 'board' }}{{ o.freeCancellation ? ' · annulation gratuite' : '' }}</span></span>
+                <span>
+                  <span class="partner">{{ o.roomType }}</span>
+                  <span class="muted small">{{ roomLabels[o.category] }} · {{ o.capacity }} pers. · {{ o.board | label: 'board' }}{{ o.freeCancellation ? ' · annulation gratuite' : '' }}</span>
+                  @if (o.available <= 3) { <span class="few small">Plus que {{ o.available }} chambre{{ o.available > 1 ? 's' : '' }}</span> }
+                </span>
                 <strong>{{ o.totalPrice | money: o.currency }}</strong>
               </a>
             }
             @if (h.offers.length > 3) {
-              <button type="button" class="link" (click)="toggleExpanded(h.hotelId)">{{ expanded().has(h.hotelId) ? 'Moins d\'offres' : 'Voir toutes les offres' }}</button>
+              <button type="button" class="link" (click)="toggleExpanded(h.hotelId)">{{ expanded().has(h.hotelId) ? 'Moins de chambres' : 'Voir toutes les chambres' }}</button>
             }
             <div class="best muted small">Meilleur prix · {{ page.response()?.nights }} nuit{{ (page.response()?.nights ?? 0) > 1 ? 's' : '' }}</div>
             <span class="price-big">{{ h.bestTotal | money: h.currency }}</span>
             <span class="muted small">soit {{ h.bestPerNight | money: h.currency }} / nuit</span>
-            <a class="btn btn-primary" [routerLink]="['/reserver', 'HOTEL', h.offers[0].offerId]" [queryParams]="bookParams()">Réserver</a>
+            <a class="btn btn-primary" [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()">Voir l'hôtel</a>
           </div>
         </article>
       } @empty {

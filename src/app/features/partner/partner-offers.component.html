@@ -75,6 +75,33 @@
                 <textarea [id]="'f-' + f.key" [formControlName]="f.key" [placeholder]="f.placeholder ?? ''" rows="3"></textarea>
               </div>
             }
+            @case ('periods') {
+              <div class="field wide">
+                <th-periods-editor [periods]="periodValue(f.key)" [basePrice]="numberValue('price')" unitLabel="jour"
+                  (periodsChange)="form.get(f.key)?.setValue($event)" />
+                @if (periodSources().length) {
+                  <div class="copy-from">
+                    <label for="copy-periods" class="small">Copier les périodes d'un autre véhicule :</label>
+                    <select id="copy-periods" #copySel (change)="copyPeriods(f.key, copySel.value); copySel.value = ''">
+                      <option value="">Choisir…</option>
+                      @for (o of periodSources(); track o.id) {
+                        <option [value]="o.id">{{ o.label }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+              </div>
+            }
+            @case ('checklist') {
+              <fieldset class="field wide checklist">
+                <legend>{{ f.label }}</legend>
+                <div class="checks">
+                  @for (o of f.options ?? []; track o.value) {
+                    <label class="check"><input type="checkbox" [checked]="listValue(f.key).includes(o.value)" (change)="toggleInList(f.key, o.value)"> {{ o.label }}</label>
+                  }
+                </div>
+              </fieldset>
+            }
             @case ('zones') {
               <fieldset class="field wide zones">
                 <legend>{{ f.label }}</legend>

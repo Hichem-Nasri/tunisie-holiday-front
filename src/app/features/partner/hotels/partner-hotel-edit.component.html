@@ -1,0 +1,253 @@
+<div class="head">
+  <div>
+    <a class="back" routerLink="/partenaire/hotels">← Mes hôtels</a>
+    <h1>{{ isNew() ? 'Nouvel hôtel' : hotel()?.name }}</h1>
+    @if (hotel(); as h) {
+      <span class="badge" [class.badge-green]="published()" [class.badge-gray]="!published()">{{ published() ? 'Publié sur le site' : 'Brouillon' }}</span>
+    }
+  </div>
+  @if (!isNew()) {
+    <div class="publish">
+      @if (published()) {
+        <a class="btn btn-ghost" [routerLink]="['/hotel', id()]" target="_blank">Voir sur le site</a>
+        <button type="button" class="btn btn-ghost" (click)="setStatus(false)">Repasser en brouillon</button>
+      } @else {
+        <button type="button" class="btn btn-primary" (click)="setStatus(true)">Publier</button>
+      }
+    </div>
+  }
+</div>
+
+@if (!isNew()) {
+  <div class="tabs" role="tablist" aria-label="Sections de la fiche">
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'fiche'" (click)="select('fiche')">Fiche</button>
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'photos'" (click)="select('photos')">Photos ({{ photos().length }})</button>
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'chambres'" (click)="select('chambres')">Chambres et tarifs ({{ rooms().length }})</button>
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'dispo'" (click)="select('dispo')">Disponibilités</button>
+    <button type="button" class="tab" role="tab" [class.active]="tab() === 'apercu'" (click)="select('apercu')">Aperçu</button>
+  </div>
+}
+
+@if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+@if (notice()) { <div class="alert alert-success" role="status">{{ notice() }}</div> }
+@if (loading()) { <div class="skeleton" style="height: 300px"></div> }
+
+@if (!loading()) {
+  @switch (tab()) {
+    @case ('fiche') {
+      <form class="card section" (ngSubmit)="saveHotel()">
+        <h2>Description de l'hôtel</h2>
+        <div class="grid">
+          <div class="field wide"><label for="h-name">Nom de l'établissement *</label><input id="h-name" name="name" [(ngModel)]="draft.name" required></div>
+          <div class="field">
+            <label for="h-dest">Destination *</label>
+            <select id="h-dest" name="destinationId" [(ngModel)]="draft.destinationId">
+              <option [ngValue]="null">Choisir…</option>
+              @for (d of destinations(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
+            </select>
+          </div>
+          <div class="field">
+            <label for="h-type">Type</label>
+            <select id="h-type" name="type" [(ngModel)]="draft.type">
+              @for (t of hotelTypes; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
+            </select>
+          </div>
+          <div class="field">
+            <label for="h-stars">Catégorie</label>
+            <select id="h-stars" name="stars" [(ngModel)]="draft.stars">
+              @for (n of [1, 2, 3, 4, 5]; track n) { <option [ngValue]="n">{{ n }} étoile{{ n > 1 ? 's' : '' }}</option> }
+            </select>
+          </div>
+          <div class="field wide"><label for="h-addr">Adresse</label><input id="h-addr" name="address" [(ngModel)]="draft.address"></div>
+          <div class="field wide"><label for="h-loc">Situation (affichée dans les résultats)</label><input id="h-loc" name="locationLabel" [(ngModel)]="draft.locationLabel" placeholder="Ex. Yasmine Hammamet · 50 m de la plage"></div>
+          <div class="field"><label for="h-lat">Latitude</label><input id="h-lat" type="number" step="0.000001" name="latitude" [(ngModel)]="draft.latitude"></div>
+          <div class="field"><label for="h-lng">Longitude</label><input id="h-lng" type="number" step="0.000001" name="longitude" [(ngModel)]="draft.longitude"></div>
+          <div class="field"><label for="h-in">Arrivée à partir de</label><input id="h-in" type="time" name="checkInTime" [(ngModel)]="draft.checkInTime"></div>
+          <div class="field"><label for="h-out">Départ avant</label><input id="h-out" type="time" name="checkOutTime" [(ngModel)]="draft.checkOutTime"></div>
+          <div class="field wide"><label for="h-desc">Description générale</label><textarea id="h-desc" name="description" rows="5" [(ngModel)]="draft.description"></textarea></div>
+          <div class="field wide"><label for="h-serv">Services et prestations</label><textarea id="h-serv" name="services" rows="4" [(ngModel)]="draft.services" placeholder="Restaurant buffet et à la carte, animation, navette aéroport…"></textarea></div>
+          <div class="field wide"><label for="h-info">Informations pratiques et conditions de séjour</label><textarea id="h-info" name="practicalInfo" rows="4" [(ngModel)]="draft.practicalInfo" placeholder="Taxe de séjour, animaux, enfants, caution, politique d'annulation…"></textarea></div>
+        </div>
+        <fieldset class="amenities">
+          <legend>Équipements disponibles</legend>
+          @for (a of amenityOptions; track a.value) {
+            <label class="check"><input type="checkbox" [checked]="draft.amenities.includes(a.value)" (change)="toggleAmenity(a.value)"> {{ a.label }}</label>
+          }
+        </fieldset>
+        <div class="actions"><button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : isNew() ? 'Créer l\'hôtel' : 'Enregistrer' }}</button></div>
+      </form>
+    }
+
+    @case ('photos') {
+      <section class="card section">
+        <h2>Galerie photos</h2>
+        <p class="muted small">JPEG, PNG ou WebP, 8 Mo maximum par photo. La photo principale (★) apparaît dans les résultats de recherche.</p>
+        <div class="upload">
+          <div class="field">
+            <label for="p-cat">Rubrique</label>
+            <select id="p-cat" [(ngModel)]="uploadCategory">
+              @for (c of photoCategories; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+            </select>
+          </div>
+          @if (uploadCategory === 'ROOM') {
+            <div class="field">
+              <label for="p-room">Chambre</label>
+              <select id="p-room" [(ngModel)]="uploadRoomId">
+                <option [ngValue]="null">Toutes les chambres</option>
+                @for (r of rooms(); track r.id) { <option [ngValue]="r.id">{{ r.name }}</option> }
+              </select>
+            </div>
+          }
+          <label class="btn btn-blue file">
+            {{ uploading() ? 'Envoi de ' + uploading() + ' photo(s)…' : 'Ajouter des photos' }}
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onFiles($any($event.target))" [disabled]="uploading() > 0">
+          </label>
+        </div>
+        <div class="photos">
+          @for (p of photos(); track p.id; let i = $index; let last = $last) {
+            <figure class="photo" [class.main]="p.main">
+              <img [src]="p.url" [alt]="p.caption || photoLabels[p.category]">
+              <figcaption>
+                <select [(ngModel)]="p.category" (change)="savePhoto(p)" aria-label="Rubrique">
+                  @for (c of photoCategories; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+                </select>
+                @if (p.category === 'ROOM') {
+                  <select [(ngModel)]="p.roomTypeId" (change)="savePhoto(p)" aria-label="Chambre">
+                    <option [ngValue]="null">Toutes les chambres</option>
+                    @for (r of rooms(); track r.id) { <option [ngValue]="r.id">{{ r.name }}</option> }
+                  </select>
+                }
+                <input [(ngModel)]="p.caption" (blur)="savePhoto(p)" placeholder="Légende" aria-label="Légende">
+                <div class="photo-actions">
+                  <button type="button" class="icon" [disabled]="p.main" (click)="setMain(p)" [title]="p.main ? 'Photo principale' : 'Définir comme photo principale'">{{ p.main ? '★' : '☆' }}</button>
+                  <button type="button" class="icon" [disabled]="i === 0" (click)="move(i, -1)" title="Avancer">←</button>
+                  <button type="button" class="icon" [disabled]="last" (click)="move(i, 1)" title="Reculer">→</button>
+                  <button type="button" class="icon danger" (click)="deletePhoto(p)" title="Supprimer">🗑</button>
+                </div>
+              </figcaption>
+            </figure>
+          } @empty {
+            <p class="muted">Aucune photo. Ajoutez au moins une photo pour pouvoir publier votre hôtel.</p>
+          }
+        </div>
+      </section>
+    }
+
+    @case ('chambres') {
+      <section class="card section">
+        <div class="section-head">
+          <h2>Chambres et tarifs</h2>
+          @if (!room) { <button type="button" class="btn btn-primary btn-sm" (click)="newRoom()">+ Ajouter un type de chambre</button> }
+        </div>
+        @if (room; as r) {
+          <form class="room-form" (ngSubmit)="saveRoom()">
+            <h3>{{ r.id ? 'Modifier la chambre' : 'Nouveau type de chambre' }}</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="r-cat">Catégorie</label>
+                <select id="r-cat" name="category" [(ngModel)]="r.category" (change)="onCategory()">
+                  @for (c of roomCategories; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+                </select>
+              </div>
+              <div class="field wide"><label for="r-name">Nom affiché *</label><input id="r-name" name="name" [(ngModel)]="r.name"></div>
+              <div class="field"><label for="r-cap">Personnes max. par chambre</label><input id="r-cap" type="number" min="1" max="12" name="capacity" [(ngModel)]="r.capacity"></div>
+              <div class="field"><label for="r-qty">Nombre de chambres</label><input id="r-qty" type="number" min="0" max="2000" name="quantity" [(ngModel)]="r.quantity"></div>
+              <div class="field"><label for="r-price">Tarif de base / nuit *</label><input id="r-price" type="number" min="0.01" step="0.01" name="price" [(ngModel)]="r.price"></div>
+              <div class="field">
+                <label for="r-cur">Devise</label>
+                <select id="r-cur" name="currency" [(ngModel)]="r.currency">
+                  @for (c of ['TND', 'EUR', 'USD']; track c) { <option [value]="c">{{ c }}</option> }
+                </select>
+              </div>
+              <div class="field">
+                <label for="r-board">Pension</label>
+                <select id="r-board" name="board" [(ngModel)]="r.board">
+                  @for (b of boards; track b.value) { <option [value]="b.value">{{ b.label }}</option> }
+                </select>
+              </div>
+              <div class="field"><label for="r-size">Surface (m²)</label><input id="r-size" type="number" min="1" max="1000" name="sizeM2" [(ngModel)]="r.sizeM2"></div>
+              <div class="field wide"><label for="r-desc">Description</label><textarea id="r-desc" name="description" rows="3" [(ngModel)]="r.description"></textarea></div>
+              <label class="check"><input type="checkbox" name="freeCancellation" [(ngModel)]="r.freeCancellation"> Annulation gratuite</label>
+              <label class="check"><input type="checkbox" name="active" [(ngModel)]="r.active"> En vente</label>
+            </div>
+            <th-periods-editor [periods]="r.ratePeriods" [basePrice]="r.price" unitLabel="nuit" title="Périodes tarifaires de cette chambre"
+              (periodsChange)="r.ratePeriods = $event" />
+            <div class="actions">
+              <button type="button" class="btn btn-ghost" (click)="room = null">Annuler</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer la chambre' }}</button>
+            </div>
+          </form>
+        }
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">Chambre</th><th scope="col">Catégorie</th><th scope="col">Pers.</th><th scope="col">Stock</th><th scope="col">Base / nuit</th><th scope="col">Périodes</th><th scope="col">Statut</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              @for (rt of rooms(); track rt.id) {
+                <tr>
+                  <td><strong>{{ rt.name }}</strong><div class="muted small">{{ boardLabels[rt.board] }}</div></td>
+                  <td>{{ roomLabels[rt.category] }}</td>
+                  <td>{{ rt.capacity }}</td>
+                  <td>{{ rt.quantity }}</td>
+                  <td>{{ rt.price | money: rt.currency: 2 }}</td>
+                  <td>{{ rt.ratePeriods.length }}</td>
+                  <td><span class="badge" [class.badge-green]="rt.active" [class.badge-gray]="!rt.active">{{ rt.active ? 'En vente' : 'Retirée' }}</span></td>
+                  <td class="row-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="editRoom(rt)">Modifier</button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="deleteRoom(rt)">Supprimer</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="8" class="muted">Aucune chambre. Ajoutez vos chambres simples, doubles, triples, quadruples…</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @case ('dispo') {
+      <section class="card section">
+        <h2>Disponibilités par date</h2>
+        <p class="muted small">Par défaut, tout le stock de la chambre est en vente. Vous pouvez fermer des dates (0) ou limiter le nombre de chambres ouvertes. Les réservations sont déduites automatiquement.</p>
+        @if (!rooms().length) {
+          <p class="muted">Ajoutez d'abord un type de chambre.</p>
+        } @else {
+          <div class="grid">
+            <div class="field">
+              <label for="a-room">Chambre</label>
+              <select id="a-room" [(ngModel)]="availRoomId" (change)="loadCalendar()">
+                @for (r of rooms(); track r.id) { <option [ngValue]="r.id">{{ r.name }} ({{ r.quantity }})</option> }
+              </select>
+            </div>
+            <div class="field"><label for="a-from">Afficher du</label><input id="a-from" type="date" [(ngModel)]="availFrom" (change)="loadCalendar()"></div>
+            <div class="field"><label for="a-to">au</label><input id="a-to" type="date" [min]="availFrom" [(ngModel)]="availTo" (change)="loadCalendar()"></div>
+          </div>
+          <form class="range" (ngSubmit)="applyRange()">
+            <div class="field"><label for="r-from">Du</label><input id="r-from" type="date" name="rangeFrom" [(ngModel)]="rangeFrom"></div>
+            <div class="field"><label for="r-to">Au (inclus)</label><input id="r-to" type="date" name="rangeTo" [min]="rangeFrom" [(ngModel)]="rangeTo"></div>
+            <div class="field"><label for="r-av">Chambres en vente</label><input id="r-av" type="number" min="0" name="rangeAvailable" [(ngModel)]="rangeAvailable" placeholder="0 = fermé"></div>
+            <button type="submit" class="btn btn-blue">Appliquer</button>
+            <button type="button" class="btn btn-ghost" (click)="applyRange(true)">Rétablir le stock habituel</button>
+          </form>
+          <div class="calendar">
+            @for (d of calendar(); track d.day) {
+              <div class="day" [class.closed]="d.free === 0" [class.override]="d.override !== null && d.override !== undefined" [title]="d.booked + ' réservée(s)'">
+                <span class="date">{{ d.day.slice(8, 10) }}/{{ d.day.slice(5, 7) }}</span>
+                <strong>{{ d.free }}</strong>
+                <span class="small muted">libre{{ d.free > 1 ? 's' : '' }}</span>
+                @if (d.booked) { <span class="small">{{ d.booked }} rés.</span> }
+              </div>
+            }
+          </div>
+          <p class="muted small legend"><span class="sw closed"></span> complet ou fermé <span class="sw override"></span> stock modifié</p>
+        }
+      </section>
+    }
+
+    @case ('apercu') {
+      <th-hotel-detail [previewId]="id()" />
+    }
+  }
+}

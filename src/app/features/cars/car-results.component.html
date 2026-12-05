@@ -87,6 +87,9 @@
                   @if (c.openingHours) { <span> · {{ c.openingHours }}</span> }
                 </div>
               }
+              @if (c.returnLabel) {
+                <div class="small"><span class="badge badge-blue">Aller simple</span> Retour : <strong>{{ c.returnLabel }}</strong></div>
+              }
               @if (c.deliveryZones.length) {
                 <div class="small zones">Livraison possible : {{ c.deliveryZones.join(', ') }}</div>
               }
@@ -101,7 +104,7 @@
           <div class="result-price">
             <span class="price-big">{{ c.pricePerDay | money: c.currency }}<span class="price-unit"> / jour</span></span>
             <span class="muted small">Total {{ page.response()?.days }} jours : {{ c.totalPrice | money: c.currency }}</span>
-            @if (c.seasonalPricing) { <span class="muted small">Tarif été / hiver appliqué</span> }
+            @if (c.seasonalPricing) { <span class="muted small">Tarif de saison appliqué</span> }
             <a class="btn btn-primary" [routerLink]="['/reserver', 'CAR', c.offerId]" [queryParams]="bookParams()">Réserver</a>
           </div>
         </article>

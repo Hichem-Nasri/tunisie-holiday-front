@@ -41,11 +41,19 @@
           </div>
         }
         @if (type() === 'CAR' && (quote()?.pickupChoices?.length ?? 0) > 1) {
-          <div class="field wide">
-            <label for="b-pickup">Où récupérer le véhicule ?</label>
+          <div class="field">
+            <label for="b-pickup">Lieu de départ</label>
             <select id="b-pickup" [(ngModel)]="stay.pickupCode" (change)="refresh()">
               @for (c of quote()?.pickupChoices ?? []; track c.code) {
                 <option [value]="c.code">{{ c.delivery ? 'Livraison — ' : 'En agence — ' }}{{ c.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="b-return">Lieu de restitution</label>
+            <select id="b-return" [(ngModel)]="stay.returnCode" (change)="refresh()">
+              @for (c of quote()?.pickupChoices ?? []; track c.code) {
+                <option [value]="c.code">{{ c.delivery ? 'Reprise — ' : 'En agence — ' }}{{ c.label }}</option>
               }
             </select>
           </div>
@@ -114,6 +122,7 @@
           <h2>{{ q.offerLabel }}</h2>
           <div class="muted small">Proposé par {{ q.partnerName }}</div>
           @if (q.locationLabel) { <div class="loc">{{ q.locationLabel }}</div> }
+          @if (returnText(); as r) { <div class="loc">Retour : {{ r }}</div> }
           <ul class="details">
             @for (d of q.details; track d) { <li>{{ d }}</li> }
           </ul>

@@ -46,6 +46,7 @@ const STATUS: Record<BookingStatus, { label: string; tone: string; text: string 
           <dl class="recap">
             <dt>Offre</dt><dd>{{ b.offerLabel }} <span class="muted">— {{ b.partnerName }}</span></dd>
             @if (b.locationLabel) { <dt>Lieu</dt><dd>{{ b.locationLabel }}</dd> }
+            @if (b.returnLabel) { <dt>Retour</dt><dd>{{ b.returnLabel }}</dd> }
             <dt>{{ b.endDate ? 'Du' : 'Le' }}</dt><dd>{{ b.startDate | date: 'EEEE d MMMM y' }}{{ b.startTime ? ' à ' + b.startTime.slice(0, 5) : '' }}</dd>
             @if (b.endDate) { <dt>Au</dt><dd>{{ b.endDate | date: 'EEEE d MMMM y' }}{{ b.endTime ? ' à ' + b.endTime.slice(0, 5) : '' }}</dd> }
             <dt>Client</dt><dd>{{ b.customerName }}</dd>

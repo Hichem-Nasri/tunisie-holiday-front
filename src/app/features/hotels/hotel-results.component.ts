@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { Board, HotelResult, HotelType } from '../../core/models';
-import { AMENITY_LABELS, BOARD_LABELS, HOTEL_TYPE_LABELS, entries } from '../../core/labels';
+import { AMENITY_LABELS, BOARD_LABELS, HOTEL_TYPE_LABELS, ROOM_CATEGORY_LABELS, entries } from '../../core/labels';
 import { SearchFormComponent } from '../search/search-form.component';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { LabelPipe } from '../../shared/label.pipe';
@@ -25,6 +25,11 @@ export class HotelResultsComponent {
     this.api.searchHotels({ ...q, currency })
   );
   readonly bookParams = computed(() => bookingParams('HOTEL', this.page.query()));
+  readonly roomLabels = ROOM_CATEGORY_LABELS;
+  readonly detailParams = computed(() => {
+    const q = this.page.query();
+    return { checkIn: q['checkIn'], checkOut: q['checkOut'], adults: q['adults'], children: q['children'], rooms: q['rooms'] };
+  });
 
   readonly boards = entries(BOARD_LABELS);
   readonly types = entries(HOTEL_TYPE_LABELS);

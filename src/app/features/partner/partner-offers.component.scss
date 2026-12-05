@@ -22,3 +22,8 @@ tr.inactive td { color: var(--muted); }
 .chip { background: #EEF3FB; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
 .chip button { border: 0; background: transparent; font-size: 16px; cursor: pointer; line-height: 1; }
 .zone-add { display: flex; gap: 8px; flex-wrap: wrap; input { flex: 1 1 260px; } }
+
+.copy-from { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; select { min-width: 220px; } }
+.checklist { border: 1.5px solid var(--field); border-radius: 14px; padding: 12px 16px; }
+.checklist legend { font-weight: 800; padding: 0 6px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 16px; }

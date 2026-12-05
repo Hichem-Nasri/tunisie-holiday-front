@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, of, catchError } from 'rxjs';
@@ -6,7 +6,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/api.service';
 import { Airport, Destination, PickupLocation } from '../../core/models';
 import { addDays, shiftDate } from '../../core/dates';
-import { CABIN_LABELS, entries } from '../../core/labels';
+import { CABIN_LABELS, ROOM_CATEGORY_LABELS, entries } from '../../core/labels';
+import { PICKUP_LOCATIONS } from '../../core/locations';
 import { FEATURES } from '../../core/features';
 
 export type SearchTab = 'vols' | 'hotels' | 'voitures' | 'locations' | 'loisirs';
@@ -45,6 +46,14 @@ export class SearchFormComponent implements OnInit {
   readonly destinationOptions = signal<PlaceOption[]>([]);
   readonly destinations = signal<Destination[]>([]);
   readonly pickupLocations = signal<PickupLocation[]>([]);
+  readonly roomCategories = entries(ROOM_CATEGORY_LABELS);
+  readonly locationGroups = computed(() => {
+    const extra = this.pickupLocations().filter((l) => !PICKUP_LOCATIONS.some((p) => p.code === l.code));
+    return [
+      { title: 'Aéroports', items: PICKUP_LOCATIONS.filter((l) => l.airport) },
+      { title: 'Villes', items: [...PICKUP_LOCATIONS.filter((l) => !l.airport), ...extra.map((l) => ({ ...l, airport: false }))] }
+    ];
+  });
   readonly minDate = addDays(0);
 
   flight = {
@@ -56,8 +65,8 @@ export class SearchFormComponent implements OnInit {
     adults: 1,
     cabin: 'ECONOMY'
   };
-  hotel = { q: 'Hammamet', checkIn: addDays(30), checkOut: addDays(37), adults: 2, children: 0, rooms: 1 };
-  car = { location: 'TUN', pickupDate: addDays(30), pickupTime: '10:00', dropoffDate: addDays(37), dropoffTime: '10:00', driverAge: 30 };
+  hotel = { q: 'Hammamet', checkIn: addDays(30), checkOut: addDays(37), adults: 2, children: 0, rooms: 1, roomCategory: '' };
+  car = { location: 'TUN', returnLocation: '', oneWay: false, pickupDate: addDays(30), pickupTime: '10:00', dropoffDate: addDays(37), dropoffTime: '10:00', driverAge: 30 };
   rental = { q: 'Hammamet', checkIn: addDays(30), checkOut: addDays(37), guests: 4 };
   activity = { q: 'Tozeur', date: addDays(30), participants: 2 };
 
@@ -84,12 +93,7 @@ export class SearchFormComponent implements OnInit {
     this.applyQuery(this.query());
     this.api.destinations().subscribe({ next: (d) => this.destinations.set(d), error: () => undefined });
     this.api.carLocations().subscribe({
-      next: (l) => {
-        this.pickupLocations.set(l);
-        if (l.length && !l.some((x) => x.code === this.car.location)) {
-          this.car.location = l[0].code;
-        }
-      },
+      next: (l) => this.pickupLocations.set(l),
       error: () => undefined
     });
     if (FEATURES.flights) {
@@ -188,7 +192,15 @@ export class SearchFormComponent implements OnInit {
       return;
     }
     this.router.navigate(['/hotels'], {
-      queryParams: { q: this.hotel.q || null, checkIn: this.hotel.checkIn, checkOut: this.hotel.checkOut, adults: this.hotel.adults, children: this.hotel.children, rooms: this.hotel.rooms }
+      queryParams: {
+        q: this.hotel.q || null,
+        checkIn: this.hotel.checkIn,
+        checkOut: this.hotel.checkOut,
+        adults: this.hotel.adults,
+        children: this.hotel.children,
+        rooms: this.hotel.rooms,
+        roomCategories: this.hotel.roomCategory || null
+      }
     });
   }
 
@@ -203,7 +215,10 @@ export class SearchFormComponent implements OnInit {
       this.error.set('La restitution doit suivre la prise en charge.');
       return;
     }
-    this.router.navigate(['/voitures'], { queryParams: { location: this.car.location, pickupAt, dropoffAt, driverAge: this.car.driverAge } });
+    const returnLocation = this.car.oneWay && this.car.returnLocation && this.car.returnLocation !== this.car.location
+      ? this.car.returnLocation
+      : null;
+    this.router.navigate(['/voitures'], { queryParams: { location: this.car.location, returnLocation, pickupAt, dropoffAt, driverAge: this.car.driverAge } });
   }
 
   private submitRental(): void {
@@ -276,12 +291,15 @@ export class SearchFormComponent implements OnInit {
           checkOut: q['checkOut'] ?? this.hotel.checkOut,
           adults: num(q['adults'], 2),
           children: num(q['children'], 0),
-          rooms: num(q['rooms'], 1)
+          rooms: num(q['rooms'], 1),
+          roomCategory: q['roomCategories'] ?? ''
         };
         break;
       case 'voitures':
         this.car = {
           location: q['location'] ?? this.car.location,
+          returnLocation: q['returnLocation'] ?? '',
+          oneWay: !!q['returnLocation'],
           pickupDate: q['pickupAt']?.slice(0, 10) ?? this.car.pickupDate,
           pickupTime: q['pickupAt']?.slice(11, 16) ?? this.car.pickupTime,
           dropoffDate: q['dropoffAt']?.slice(0, 10) ?? this.car.dropoffDate,

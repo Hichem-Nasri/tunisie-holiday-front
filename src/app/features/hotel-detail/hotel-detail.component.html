@@ -1,0 +1,144 @@
+<div class="container detail">
+  @if (!previewId()) {
+    <a class="back" routerLink="/hotels" [queryParams]="{ q: hotel()?.destinationSlug, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms }">← Retour aux hôtels</a>
+  }
+  @if (loading() && !hotel()) {
+    <div class="skeleton" style="height: 420px"></div>
+  }
+  @if (error() && !hotel()) {
+    <div class="card empty"><h1>Hôtel introuvable</h1><p class="muted">{{ error() }}</p></div>
+  }
+  @if (hotel(); as h) {
+    @if (h.preview) {
+      <div class="alert alert-info" role="status">
+        Aperçu de votre fiche telle qu'elle apparaîtra sur le site.
+        {{ h.status === 'PUBLISHED' ? 'Elle est publiée.' : 'Elle est en brouillon : les clients ne la voient pas encore.' }}
+      </div>
+    }
+    <header class="head">
+      <div>
+        <th-stars [count]="h.stars" />
+        <h1>{{ h.name }}</h1>
+        <div class="muted">{{ typeLabels[h.type] }} · {{ h.locationLabel || h.destination }}{{ h.address ? ' · ' + h.address : '' }}</div>
+        @if (mapUrl(); as url) { <a class="small" [href]="url" target="_blank" rel="noopener">Voir sur la carte</a> }
+      </div>
+      @if (h.rating) {
+        <div class="score-box"><span class="score">{{ h.rating }}</span><span class="muted small">{{ h.reviewCount }} avis</span></div>
+      }
+    </header>
+
+    @if (h.photos.length) {
+      <section class="gallery" aria-label="Galerie photos">
+        @if (categories().length > 1) {
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab" role="tab" [class.active]="category() === 'ALL'" (click)="select('ALL')">Toutes ({{ h.photos.length }})</button>
+            @for (c of categories(); track c) {
+              <button type="button" class="tab" role="tab" [class.active]="category() === c" (click)="select(c)">{{ photoLabels[c] }}</button>
+            }
+          </div>
+        }
+        <div class="stage">
+          <button type="button" class="main-photo" (click)="lightbox.set(true)" aria-label="Agrandir la photo">
+            <img [src]="gallery()[current()]?.url" [alt]="gallery()[current()]?.caption || h.name">
+          </button>
+          @if (gallery().length > 1) {
+            <button type="button" class="nav prev" (click)="move(-1)" aria-label="Photo précédente">‹</button>
+            <button type="button" class="nav next" (click)="move(1)" aria-label="Photo suivante">›</button>
+          }
+          @if (gallery()[current()]?.caption) { <div class="caption">{{ gallery()[current()]?.caption }}</div> }
+        </div>
+        <div class="thumbs">
+          @for (p of gallery(); track p.id; let i = $index) {
+            <button type="button" class="thumb" [class.active]="i === current()" (click)="current.set(i)" [attr.aria-label]="'Photo ' + (i + 1)">
+              <img [src]="p.url" [alt]="p.caption || ''" loading="lazy">
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <div class="layout">
+      <div class="main">
+        @if (h.description) {
+          <section class="card block"><h2>L'hôtel</h2><p class="pre">{{ h.description }}</p></section>
+        }
+        @if (h.amenities.length) {
+          <section class="card block">
+            <h2>Équipements</h2>
+            <ul class="amenities">
+              @for (a of h.amenities; track a) { <li>{{ amenityLabels[a] ?? a }}</li> }
+            </ul>
+          </section>
+        }
+        @if (h.services) {
+          <section class="card block"><h2>Services et prestations</h2><p class="pre">{{ h.services }}</p></section>
+        }
+
+        <section class="card block" id="chambres">
+          <h2>Chambres</h2>
+          <form class="stay" (ngSubmit)="load()">
+            <div class="field"><label for="d-in">Arrivée</label><input id="d-in" type="date" name="checkIn" [(ngModel)]="stay.checkIn"></div>
+            <div class="field"><label for="d-out">Départ</label><input id="d-out" type="date" name="checkOut" [min]="stay.checkIn" [(ngModel)]="stay.checkOut"></div>
+            <div class="field"><label for="d-a">Adultes</label><input id="d-a" type="number" min="1" max="20" name="adults" [(ngModel)]="stay.adults"></div>
+            <div class="field"><label for="d-c">Enfants</label><input id="d-c" type="number" min="0" max="10" name="children" [(ngModel)]="stay.children"></div>
+            <div class="field"><label for="d-r">Chambres</label><input id="d-r" type="number" min="1" max="9" name="rooms" [(ngModel)]="stay.rooms"></div>
+            <button type="submit" class="btn btn-blue">Vérifier les disponibilités</button>
+          </form>
+          @if (error() && hotel()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+          <div class="rooms">
+            @for (r of h.rooms; track r.roomTypeId) {
+              <article class="room" [class.unavailable]="!r.fits || (r.available ?? 0) < stay.rooms">
+                @if (r.photos.length) { <img [src]="r.photos[0]" [alt]="r.name" loading="lazy"> }
+                <div class="room-body">
+                  <h3>{{ r.name }}</h3>
+                  <div class="muted small">{{ roomLabels[r.category] }} · jusqu'à {{ r.capacity }} personne{{ r.capacity > 1 ? 's' : '' }}{{ r.sizeM2 ? ' · ' + r.sizeM2 + ' m²' : '' }}</div>
+                  <div class="small">{{ boardLabels[r.board] }}{{ r.freeCancellation ? ' · Annulation gratuite' : '' }}</div>
+                  @if (r.description) { <p class="small muted">{{ r.description }}</p> }
+                </div>
+                <div class="room-price">
+                  @if (!r.fits) {
+                    <span class="small warn">Pas assez de places pour {{ stay.adults + stay.children }} personnes</span>
+                  } @else if ((r.available ?? 0) < stay.rooms) {
+                    <span class="small warn">Complet pour ces dates</span>
+                  } @else if ((r.available ?? 99) <= 3) {
+                    <span class="small warn">Plus que {{ r.available }} chambre{{ (r.available ?? 0) > 1 ? 's' : '' }}</span>
+                  }
+                  <strong>{{ r.totalPrice | money: r.currency }}</strong>
+                  <span class="muted small">{{ h.nights }} nuit{{ (h.nights ?? 0) > 1 ? 's' : '' }} · {{ stay.rooms }} chambre{{ stay.rooms > 1 ? 's' : '' }}</span>
+                  @if (bookable(r)) {
+                    <a class="btn btn-primary btn-sm" [routerLink]="['/reserver', 'HOTEL', r.roomTypeId]" [queryParams]="bookParams()">Réserver</a>
+                  } @else if (h.preview) {
+                    <span class="muted small">Réservation désactivée en aperçu</span>
+                  }
+                </div>
+              </article>
+            } @empty {
+              <p class="muted">Aucune chambre en vente pour le moment.</p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="card block">
+          <h2>Informations pratiques</h2>
+          <dl class="facts">
+            @if (h.checkInTime) { <dt>Arrivée</dt><dd>à partir de {{ h.checkInTime }}</dd> }
+            @if (h.checkOutTime) { <dt>Départ</dt><dd>avant {{ h.checkOutTime }}</dd> }
+          </dl>
+          @if (h.practicalInfo) { <p class="pre small">{{ h.practicalInfo }}</p> }
+          <p class="muted small">Réservation gérée par Tunisie-Holidays.com et confirmée par l'hôtel.</p>
+        </section>
+      </aside>
+    </div>
+
+    @if (lightbox()) {
+      <div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie" (click)="lightbox.set(false)" (keydown.escape)="lightbox.set(false)" tabindex="-1">
+        <img [src]="gallery()[current()]?.url" [alt]="gallery()[current()]?.caption || h.name" (click)="$event.stopPropagation()">
+        <button type="button" class="nav prev" (click)="$event.stopPropagation(); move(-1)" aria-label="Photo précédente">‹</button>
+        <button type="button" class="nav next" (click)="$event.stopPropagation(); move(1)" aria-label="Photo suivante">›</button>
+        <button type="button" class="close" (click)="lightbox.set(false)" aria-label="Fermer">×</button>
+      </div>
+    }
+  }
+</div>

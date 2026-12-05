@@ -11,6 +11,7 @@ export function bookingParams(type: OfferType, q: Query): Record<string, string>
       out['endDate'] = q['dropoffAt']?.slice(0, 10);
       out['endTime'] = q['dropoffAt']?.slice(11, 16);
       out['pickupCode'] = q['location'];
+      out['returnCode'] = q['returnLocation'];
       break;
     case 'HOTEL':
       out['startDate'] = q['checkIn'];
