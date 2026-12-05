@@ -41,7 +41,8 @@ export class BookingComponent {
     endTime: '10:00',
     guests: 2,
     rooms: 1,
-    pickupCode: ''
+    pickupCode: '',
+    returnCode: ''
   };
 
   customer = { name: '', email: '', phone: '', message: '' };
@@ -77,7 +78,16 @@ export class BookingComponent {
     this.stay.guests = Number(q.get('guests')) || this.stay.guests;
     this.stay.rooms = Number(q.get('rooms')) || this.stay.rooms;
     this.stay.pickupCode = q.get('pickupCode') ?? '';
+    this.stay.returnCode = q.get('returnCode') ?? '';
     this.refresh(true);
+  }
+
+  returnText(): string | null {
+    const q = this.quote();
+    if (!q || this.type() !== 'CAR' || !q.returnCode || q.returnCode === q.pickupCode) {
+      return null;
+    }
+    return q.pickupChoices.find((c) => c.code === q.returnCode)?.label ?? null;
   }
 
   refresh(track = false): void {
@@ -95,6 +105,7 @@ export class BookingComponent {
         guests: t === 'CAR' ? null : this.stay.guests,
         rooms: t === 'HOTEL' ? this.stay.rooms : null,
         pickupCode: t === 'CAR' ? this.stay.pickupCode : null,
+        returnCode: t === 'CAR' ? this.stay.returnCode : null,
         track
       })
       .subscribe({
@@ -102,6 +113,9 @@ export class BookingComponent {
           this.quote.set(q);
           if (q.pickupCode) {
             this.stay.pickupCode = q.pickupCode;
+          }
+          if (q.returnCode) {
+            this.stay.returnCode = q.returnCode;
           }
           if (!q.onlinePaymentAvailable) {
             this.payment = 'ONSITE';
@@ -111,8 +125,9 @@ export class BookingComponent {
         error: (e) => {
           this.quoteError.set(errorMessage(e));
           this.loading.set(false);
-          if (this.stay.pickupCode && track) {
+          if ((this.stay.pickupCode || this.stay.returnCode) && track) {
             this.stay.pickupCode = '';
+            this.stay.returnCode = '';
             this.refresh();
           }
         }
@@ -144,6 +159,7 @@ export class BookingComponent {
         guests: t === 'CAR' ? null : this.stay.guests,
         rooms: t === 'HOTEL' ? this.stay.rooms : null,
         pickupCode: t === 'CAR' ? this.stay.pickupCode : null,
+        returnCode: t === 'CAR' ? this.stay.returnCode : null,
         customerName: this.customer.name.trim(),
         customerEmail: this.customer.email.trim(),
         customerPhone: this.customer.phone.trim(),

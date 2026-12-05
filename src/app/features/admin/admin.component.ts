@@ -3,13 +3,13 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { CurrencyService } from '../../core/currency.service';
-import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, Destination, Partner, PartnerStatus } from '../../core/models';
+import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, Destination, Hotel, HotelStatus, Partner, PartnerStatus } from '../../core/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { errorMessage } from '../../core/errors';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ClickChartComponent } from '../../shared/click-chart.component';
 
-type Tab = 'overview' | 'bookings' | 'partners' | 'destinations' | 'currencies';
+type Tab = 'overview' | 'bookings' | 'partners' | 'hotels' | 'destinations' | 'currencies';
 
 @Component({
   selector: 'th-admin',
@@ -35,6 +35,9 @@ export class AdminComponent {
   readonly rateDrafts = signal<Record<string, number>>({});
   readonly editingDestination = signal<number | null | 'new'>(null);
   readonly bookingData = signal<AdminBookings | null>(null);
+  readonly hotels = signal<Hotel[]>([]);
+  readonly hotelQuery = signal('');
+  readonly hotelOwners = signal<Partner[]>([]);
   readonly bookingStatusLabels: Record<BookingStatus, string> = {
     AWAITING_PAYMENT: 'Paiement en cours',
     PENDING: 'À confirmer',
@@ -60,6 +63,7 @@ export class AdminComponent {
     { id: 'overview', label: 'Vue d\'ensemble' },
     { id: 'bookings', label: 'Réservations' },
     { id: 'partners', label: 'Partenaires' },
+    { id: 'hotels', label: 'Hôtels' },
     { id: 'destinations', label: 'Destinations' },
     { id: 'currencies', label: 'Devises' }
   ];
@@ -77,6 +81,9 @@ export class AdminComponent {
     this.notice.set(null);
     if (tab === 'bookings') {
       this.loadBookings();
+    }
+    if (tab === 'hotels') {
+      this.loadHotels();
     }
   }
 
@@ -189,6 +196,36 @@ export class AdminComponent {
         this.notice.set(`Taux ${code} mis à jour.`);
         this.loadCurrencies();
         this.currencyService.currencies.update((list) => list.map((c) => (c.code === code ? { ...c, rateToTnd: rate } : c)));
+      },
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  loadHotels(): void {
+    this.api.adminHotels(this.hotelQuery() || undefined).subscribe({
+      next: (list) => this.hotels.set(list),
+      error: (e) => this.error.set(errorMessage(e))
+    });
+    if (!this.hotelOwners().length) {
+      this.api.adminPartners('ACTIVE').subscribe({
+        next: (list) => this.hotelOwners.set(list.filter((p) => p.type === 'HOTEL' || p.type === 'AGENCY')),
+        error: (e) => this.error.set(errorMessage(e))
+      });
+    }
+  }
+
+  onHotelQuery(value: string): void {
+    this.hotelQuery.set(value.trim());
+    this.loadHotels();
+  }
+
+  assignHotel(hotel: Hotel, ownerValue: string | null, status: HotelStatus | null): void {
+    const ownerId = ownerValue === null ? hotel.ownerId ?? null : ownerValue ? Number(ownerValue) : null;
+    this.api.adminAssignHotel(hotel.id, ownerId, status ?? hotel.status).subscribe({
+      next: (updated) => {
+        this.hotels.update((list) => list.map((h) => (h.id === updated.id ? updated : h)));
+        this.notice.set(`« ${updated.name} » mis à jour.`);
+        this.error.set(null);
       },
       error: (e) => this.error.set(errorMessage(e))
     });

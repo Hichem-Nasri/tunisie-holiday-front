@@ -5,13 +5,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { Agency, Destination, Hotel, PartnerOffer } from '../../core/models';
+import { Agency, Destination, Hotel, PartnerOffer, RatePeriod } from '../../core/models';
 import { errorMessage } from '../../core/errors';
 import { AMENITY_LABELS, HOTEL_TYPE_LABELS, entries } from '../../core/labels';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ColumnDef, FieldDef, OfferConfig, configBySlug } from './offer-config';
 import { PICKUP_LOCATIONS } from '../../core/locations';
+import { PeriodsEditorComponent } from '../../shared/periods-editor.component';
 
 interface Zone {
   code: string;
@@ -23,7 +24,7 @@ const UPPERCASE_KEYS = ['airlineCode', 'originCode', 'destinationCode', 'pickupC
 @Component({
   selector: 'th-partner-offers',
   standalone: true,
-  imports: [ReactiveFormsModule, MoneyPipe, LabelPipe, DatePipe, RouterLink],
+  imports: [ReactiveFormsModule, MoneyPipe, LabelPipe, DatePipe, RouterLink, PeriodsEditorComponent],
   templateUrl: './partner-offers.component.html',
   styleUrl: './partner-offers.component.scss'
 })
@@ -216,6 +217,37 @@ export class PartnerOffersComponent {
     return value === null || value === undefined ? '' : String(value);
   }
 
+  periodValue(key: string): RatePeriod[] {
+    return (this.form.get(key)?.value as RatePeriod[] | null) ?? [];
+  }
+
+  numberValue(key: string): number | null {
+    const v = Number(this.form.get(key)?.value);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  }
+
+  readonly periodSources = computed(() =>
+    this.offers()
+      .filter((o) => Array.isArray(o['ratePeriods']) && (o['ratePeriods'] as RatePeriod[]).length > 0 && o['id'] !== this.editingId())
+      .map((o) => ({ id: String(o['id']), label: String(o['model'] ?? o['title'] ?? o['id']), periods: o['ratePeriods'] as RatePeriod[] }))
+  );
+
+  copyPeriods(key: string, id: string): void {
+    const source = this.periodSources().find((o) => o.id === id);
+    if (source) {
+      this.form.get(key)?.setValue(source.periods.map((p) => ({ ...p })));
+    }
+  }
+
+  listValue(key: string): string[] {
+    return (this.form.get(key)?.value as string[] | null) ?? [];
+  }
+
+  toggleInList(key: string, value: string): void {
+    const current = this.listValue(key);
+    this.form.get(key)?.setValue(current.includes(value) ? current.filter((v) => v !== value) : [...current, value]);
+  }
+
   zones(key: string): Zone[] {
     return (this.form.get(key)?.value as Zone[] | null) ?? [];
   }
@@ -254,12 +286,13 @@ export class PartnerOffersComponent {
   private buildForm(fields: FieldDef[], offer: PartnerOffer | null): FormGroup<Record<string, FormControl>> {
     const controls: Record<string, FormControl> = {};
     for (const f of fields) {
-      let value: unknown = offer ? offer[f.key] : f.default ?? (f.type === 'checkbox' ? false : f.type === 'zones' ? [] : '');
+      const listType = f.type === 'zones' || f.type === 'periods' || f.type === 'checklist';
+      let value: unknown = offer ? offer[f.key] : f.default ?? (f.type === 'checkbox' ? false : listType ? [] : '');
       if (f.type === 'datetime' && typeof value === 'string') {
         value = value.slice(0, 16);
       }
       if (value === null || value === undefined) {
-        value = f.type === 'checkbox' ? false : f.type === 'zones' ? [] : '';
+        value = f.type === 'checkbox' ? false : listType ? [] : '';
       }
       const validators: ValidatorFn[] = [];
       if (f.required && f.type !== 'checkbox') validators.push(Validators.required);
@@ -280,8 +313,10 @@ export class PartnerOffersComponent {
         payload[f.key] = value === '' || value === null ? null : Number(value);
       } else if (f.type === 'checkbox') {
         payload[f.key] = !!value;
-      } else if (f.type === 'zones') {
+      } else if (f.type === 'zones' || f.type === 'checklist') {
         payload[f.key] = Array.isArray(value) ? value : [];
+      } else if (f.type === 'periods') {
+        payload[f.key] = (Array.isArray(value) ? (value as RatePeriod[]) : []).map((p) => ({ ...p, price: Number(p.price) }));
       } else if (typeof value === 'string') {
         const trimmed = value.trim();
         payload[f.key] = trimmed === '' ? null : UPPERCASE_KEYS.includes(f.key) ? trimmed.toUpperCase() : trimmed;

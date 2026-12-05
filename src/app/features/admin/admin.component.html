@@ -96,6 +96,49 @@
       </div>
     }
 
+    @case ('hotels') {
+      <div class="card">
+        <div class="toolbar">
+          <label for="hq" class="small">Rechercher</label>
+          <input id="hq" class="input" type="search" placeholder="Nom de l'hôtel" [value]="hotelQuery()" (change)="onHotelQuery($any($event.target).value)">
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">Hôtel</th><th scope="col">Destination</th><th scope="col">Partenaire gestionnaire</th><th scope="col">Statut</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              @for (h of hotels(); track h.id) {
+                <tr>
+                  <td><strong>{{ h.name }}</strong><br><span class="muted small">{{ h.stars }}★</span></td>
+                  <td>{{ h.destination }}</td>
+                  <td>
+                    <select class="input" [attr.aria-label]="'Partenaire de ' + h.name" [value]="h.ownerId ?? ''" (change)="assignHotel(h, $any($event.target).value, null)">
+                      <option value="">Aucun</option>
+                      @for (p of hotelOwners(); track p.id) {
+                        <option [value]="p.id" [selected]="p.id === h.ownerId">{{ p.name }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td><span class="badge" [class.badge-green]="h.status === 'PUBLISHED'" [class.badge-orange]="h.status === 'DRAFT'">{{ h.status === 'PUBLISHED' ? 'Publié' : 'Brouillon' }}</span></td>
+                  <td>
+                    @if (h.status === 'PUBLISHED') {
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="assignHotel(h, null, 'DRAFT')">Dépublier</button>
+                    } @else {
+                      <button type="button" class="btn btn-primary btn-sm" (click)="assignHotel(h, null, 'PUBLISHED')">Publier</button>
+                    }
+                    <a class="btn btn-ghost btn-sm" [href]="'/hotel/' + h.id" target="_blank" rel="noopener">Voir</a>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="muted">Aucun hôtel.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
     @case ('destinations') {
       <div class="toolbar-end"><button type="button" class="btn btn-primary" (click)="editDestination(null)">Ajouter une destination</button></div>
       @if (editingDestination() !== null) {

@@ -8,6 +8,7 @@ import { errorMessage } from '../../core/errors';
 import { ClickChartComponent } from '../../shared/click-chart.component';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ALLOWED_TYPES, OFFER_CONFIGS } from './offer-config';
+import { PartnerBookingsStore } from './partner-bookings.store';
 
 @Component({
   selector: 'th-partner-dashboard',
@@ -20,7 +21,11 @@ import { ALLOWED_TYPES, OFFER_CONFIGS } from './offer-config';
     }
     @if (stats(); as s) {
       <div class="kpis">
-        <div class="card kpi"><span class="muted small">Clics vers votre site (30 j)</span><strong>{{ s.clicks30d }}</strong></div>
+        <div class="card kpi"><span class="muted small">Visites de vos offres (30 j)</span><strong>{{ s.clicks30d }}</strong></div>
+        <a class="card kpi" routerLink="/partenaire/reservations"><span class="muted small">Réservations à confirmer</span><strong>{{ bookings.pendingCount() }}</strong></a>
+        @if (managesHotels()) {
+          <a class="card kpi" routerLink="/partenaire/hotels"><span class="muted small">Mes hôtels</span><strong>Gérer</strong></a>
+        }
         @for (c of configs(); track c.type) {
           <a class="card kpi" [routerLink]="['/partenaire/offres', c.slug]"><span class="muted small">Offres {{ c.title | lowercase }}</span><strong>{{ s.offers[c.type] || 0 }}</strong></a>
         }
@@ -60,6 +65,8 @@ export class PartnerDashboardComponent {
   readonly auth = inject(AuthService);
   readonly stats = signal<PartnerStats | null>(null);
   readonly error = signal<string | null>(null);
+  readonly bookings = inject(PartnerBookingsStore);
+  readonly managesHotels = computed(() => ['HOTEL', 'AGENCY'].includes(this.auth.user()?.partner?.type ?? ''));
   readonly configs = computed(() => {
     const type = this.auth.user()?.partner?.type;
     const allowed = type ? ALLOWED_TYPES[type] : [];
@@ -68,6 +75,7 @@ export class PartnerDashboardComponent {
 
   constructor() {
     this.auth.refreshMe();
+    this.bookings.load();
     this.api.partnerStats().subscribe({
       next: (s) => this.stats.set(s),
       error: (e) => this.error.set(errorMessage(e))

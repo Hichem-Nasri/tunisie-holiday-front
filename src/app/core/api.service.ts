@@ -2,7 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  ActivityResult, AdminBookings, AdminStats, Agency, Booking, BookingQuote, PartnerBooking, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
+  ActivityResult, AdminBookings, AdminStats, Agency, AvailabilityDay, Booking, BookingQuote, HotelPhoto, HotelStatus,
+  PartnerBooking, PartnerHotel, PartnerHotelSummary, PhotoCategory, PublicHotel, RoomTypeDef, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
   HotelResult, OfferType, Partner, PartnerOffer, PartnerStats, PartnerStatus, PickupLocation, RentalResult,
   SearchResponse, User
 } from './models';
@@ -124,6 +125,88 @@ export class ApiService {
 
   deleteAgency(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/partner/agencies/${id}`);
+  }
+
+  hotel(id: number, query: Record<string, ParamValue>): Observable<PublicHotel> {
+    return this.http.get<PublicHotel>(`${this.base}/hotels/${id}`, { params: this.params(query) });
+  }
+
+  myHotels(): Observable<PartnerHotelSummary[]> {
+    return this.http.get<PartnerHotelSummary[]>(`${this.base}/partner/hotels`);
+  }
+
+  myHotel(id: number): Observable<PartnerHotel> {
+    return this.http.get<PartnerHotel>(`${this.base}/partner/hotels/${id}`);
+  }
+
+  createMyHotel(payload: Record<string, unknown>): Observable<PartnerHotel> {
+    return this.http.post<PartnerHotel>(`${this.base}/partner/hotels`, payload);
+  }
+
+  updateMyHotel(id: number, payload: Record<string, unknown>): Observable<PartnerHotel> {
+    return this.http.put<PartnerHotel>(`${this.base}/partner/hotels/${id}`, payload);
+  }
+
+  setMyHotelStatus(id: number, status: HotelStatus): Observable<PartnerHotel> {
+    return this.http.patch<PartnerHotel>(`${this.base}/partner/hotels/${id}/status`, { status });
+  }
+
+  previewMyHotel(id: number, query: Record<string, ParamValue>): Observable<PublicHotel> {
+    return this.http.get<PublicHotel>(`${this.base}/partner/hotels/${id}/preview`, { params: this.params(query) });
+  }
+
+  uploadHotelPhoto(id: number, file: File, category: PhotoCategory, roomTypeId?: number | null): Observable<HotelPhoto> {
+    const body = new FormData();
+    body.append('file', file);
+    body.append('category', category);
+    if (roomTypeId) {
+      body.append('roomTypeId', String(roomTypeId));
+    }
+    return this.http.post<HotelPhoto>(`${this.base}/partner/hotels/${id}/photos`, body);
+  }
+
+  updateHotelPhoto(id: number, photoId: number, payload: { category: PhotoCategory; caption?: string | null; roomTypeId?: number | null }): Observable<HotelPhoto> {
+    return this.http.put<HotelPhoto>(`${this.base}/partner/hotels/${id}/photos/${photoId}`, payload);
+  }
+
+  setMainHotelPhoto(id: number, photoId: number): Observable<HotelPhoto[]> {
+    return this.http.post<HotelPhoto[]>(`${this.base}/partner/hotels/${id}/photos/${photoId}/main`, null);
+  }
+
+  reorderHotelPhotos(id: number, ids: number[]): Observable<HotelPhoto[]> {
+    return this.http.put<HotelPhoto[]>(`${this.base}/partner/hotels/${id}/photos/order`, ids);
+  }
+
+  deleteHotelPhoto(id: number, photoId: number): Observable<HotelPhoto[]> {
+    return this.http.delete<HotelPhoto[]>(`${this.base}/partner/hotels/${id}/photos/${photoId}`);
+  }
+
+  createRoomType(id: number, payload: Record<string, unknown>): Observable<RoomTypeDef> {
+    return this.http.post<RoomTypeDef>(`${this.base}/partner/hotels/${id}/rooms`, payload);
+  }
+
+  updateRoomType(id: number, roomId: number, payload: Record<string, unknown>): Observable<RoomTypeDef> {
+    return this.http.put<RoomTypeDef>(`${this.base}/partner/hotels/${id}/rooms/${roomId}`, payload);
+  }
+
+  deleteRoomType(id: number, roomId: number): Observable<{ deleted: boolean; message?: string }> {
+    return this.http.delete<{ deleted: boolean; message?: string }>(`${this.base}/partner/hotels/${id}/rooms/${roomId}`);
+  }
+
+  roomAvailability(id: number, roomId: number, from: string, to: string): Observable<AvailabilityDay[]> {
+    return this.http.get<AvailabilityDay[]>(`${this.base}/partner/hotels/${id}/rooms/${roomId}/availability`, { params: this.params({ from, to }) });
+  }
+
+  setRoomAvailability(id: number, roomId: number, payload: { from: string; to: string; available: number | null }): Observable<AvailabilityDay[]> {
+    return this.http.put<AvailabilityDay[]>(`${this.base}/partner/hotels/${id}/rooms/${roomId}/availability`, payload);
+  }
+
+  adminHotels(q?: string): Observable<Hotel[]> {
+    return this.http.get<Hotel[]>(`${this.base}/admin/hotels`, { params: this.params({ q }) });
+  }
+
+  adminAssignHotel(id: number, ownerId: number | null, status: HotelStatus | null): Observable<Hotel> {
+    return this.http.patch<Hotel>(`${this.base}/admin/hotels/${id}/owner`, { ownerId, status });
   }
 
   bookingQuote(query: Record<string, ParamValue>): Observable<BookingQuote> {

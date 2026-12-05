@@ -131,6 +131,9 @@ export interface HotelOption {
   currency: string;
   freeCancellation: boolean;
   redirectUrl: string;
+  category: RoomCategory;
+  capacity: number;
+  available: number;
 }
 
 export interface HotelResult {
@@ -182,6 +185,7 @@ export interface CarResult {
   deliveryZones: string[];
   delivered: boolean;
   seasonalPricing: boolean;
+  returnLabel?: string;
 }
 
 export interface PickupLocation {
@@ -198,9 +202,7 @@ export interface RentalResult {
   capacity: number;
   bedrooms: number;
   bathrooms: number;
-  pool: boolean;
-  wifi: boolean;
-  seaView: boolean;
+  amenities: string[];
   minNights: number;
   description?: string;
   imageUrl?: string;
@@ -242,6 +244,9 @@ export interface Hotel {
   latitude?: number;
   longitude?: number;
   amenities: string[];
+  ownerId?: number;
+  ownerName?: string;
+  status: HotelStatus;
 }
 
 export interface DayCount {
@@ -312,6 +317,7 @@ export interface BookingQuote {
   imageUrl?: string;
   pickupChoices: PickupChoice[];
   pickupCode?: string;
+  returnCode?: string;
   conditions?: string;
   startDate: string;
   endDate?: string;
@@ -340,6 +346,7 @@ export interface Booking {
   partnerName: string;
   offerLabel: string;
   locationLabel?: string;
+  returnLabel?: string;
   startDate: string;
   endDate?: string;
   startTime?: string;
@@ -367,6 +374,7 @@ export interface PartnerBooking {
   offerType: OfferType;
   offerLabel: string;
   locationLabel?: string;
+  returnLabel?: string;
   startDate: string;
   endDate?: string;
   startTime?: string;
@@ -420,4 +428,127 @@ export interface FinanceLine {
 export interface AdminBookings {
   bookings: AdminBooking[];
   finance: FinanceLine[];
+}
+
+export type RoomCategory = 'SINGLE' | 'DOUBLE' | 'TWIN' | 'TRIPLE' | 'QUADRUPLE' | 'FAMILY' | 'SUITE' | 'OTHER';
+export type PhotoCategory = 'HOTEL' | 'ROOM' | 'RESTAURANT' | 'POOL' | 'SPA' | 'COMMON' | 'BEACH' | 'OTHER';
+export type HotelStatus = 'DRAFT' | 'PUBLISHED';
+
+export interface RatePeriod {
+  name: string;
+  startDate: string;
+  endDate: string;
+  price: number;
+}
+
+export interface HotelPhoto {
+  id: number;
+  category: PhotoCategory;
+  url: string;
+  caption?: string;
+  sortOrder: number;
+  main: boolean;
+  roomTypeId?: number;
+}
+
+export interface RoomTypeDef {
+  id: number;
+  category: RoomCategory;
+  name: string;
+  capacity: number;
+  quantity: number;
+  price: number;
+  currency: string;
+  board: Board;
+  freeCancellation: boolean;
+  description?: string;
+  sizeM2?: number;
+  active: boolean;
+  ratePeriods: RatePeriod[];
+}
+
+export interface PartnerHotelSummary {
+  id: number;
+  name: string;
+  destination: string;
+  stars: number;
+  status: HotelStatus;
+  imageUrl?: string;
+  photos: number;
+  roomTypes: number;
+  rooms: number;
+}
+
+export interface PartnerHotel {
+  id: number;
+  name: string;
+  destinationId: number;
+  destination: string;
+  type: HotelType;
+  stars: number;
+  address?: string;
+  locationLabel?: string;
+  description?: string;
+  services?: string;
+  practicalInfo?: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  latitude?: number;
+  longitude?: number;
+  amenities: string[];
+  status: HotelStatus;
+  imageUrl?: string;
+  photos: HotelPhoto[];
+  roomTypes: RoomTypeDef[];
+}
+
+export interface AvailabilityDay {
+  day: string;
+  stock: number;
+  override?: number;
+  booked: number;
+  free: number;
+}
+
+export interface RoomOffer {
+  roomTypeId: number;
+  category: RoomCategory;
+  name: string;
+  capacity: number;
+  board: Board;
+  freeCancellation: boolean;
+  description?: string;
+  sizeM2?: number;
+  photos: string[];
+  available?: number;
+  fits: boolean;
+  pricePerNight: number;
+  totalPrice: number;
+  currency: string;
+}
+
+export interface PublicHotel {
+  id: number;
+  name: string;
+  type: HotelType;
+  stars: number;
+  destination: string;
+  destinationSlug: string;
+  address?: string;
+  locationLabel?: string;
+  description?: string;
+  services?: string;
+  practicalInfo?: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  latitude?: number;
+  longitude?: number;
+  rating?: number;
+  reviewCount: number;
+  amenities: string[];
+  photos: HotelPhoto[];
+  rooms: RoomOffer[];
+  nights?: number;
+  preview: boolean;
+  status: HotelStatus;
 }

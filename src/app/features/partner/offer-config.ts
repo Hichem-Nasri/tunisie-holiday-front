@@ -1,10 +1,10 @@
 import { OfferType, PartnerType } from '../../core/models';
 import {
-  ACTIVITY_LABELS, BOARD_LABELS, CABIN_LABELS, CAR_CATEGORY_LABELS, RENTAL_TYPE_LABELS, TRANSMISSION_LABELS, entries
+  ACTIVITY_LABELS, BOARD_LABELS, CABIN_LABELS, CAR_CATEGORY_LABELS, RENTAL_AMENITY_LABELS, RENTAL_TYPE_LABELS, TRANSMISSION_LABELS, entries
 } from '../../core/labels';
 import { FEATURES } from '../../core/features';
 
-export type FieldType = 'text' | 'number' | 'select' | 'checkbox' | 'datetime' | 'textarea' | 'url' | 'hotel' | 'destination' | 'agency' | 'zones';
+export type FieldType = 'text' | 'number' | 'select' | 'checkbox' | 'datetime' | 'textarea' | 'url' | 'hotel' | 'destination' | 'agency' | 'zones' | 'periods' | 'checklist';
 
 export interface FieldDef {
   key: string;
@@ -113,9 +113,10 @@ const ALL_OFFER_CONFIGS: OfferConfig[] = [
       { key: 'minDriverAge', label: 'Âge minimum du conducteur', type: 'number', min: 18, max: 30, default: 21 },
       { key: 'minLicenseYears', label: 'Années de permis minimum', type: 'number', min: 0, max: 20, default: 2 },
       { key: 'minRentalDays', label: 'Durée minimum (jours)', type: 'number', min: 1, max: 60, default: 1 },
-      { ...COMMON[0], label: 'Tarif basse saison (hiver) / jour' },
-      { key: 'priceHighSeason', label: 'Tarif haute saison (été) / jour', type: 'number', min: 0.01, step: 0.01 },
+      { key: 'fleetSize', label: 'Nombre de véhicules disponibles', type: 'number', min: 1, max: 500, default: 1 },
+      { ...COMMON[0], label: 'Prix de base / jour' },
       COMMON[1],
+      { key: 'ratePeriods', label: 'Périodes tarifaires', type: 'periods', wide: true },
       { key: 'depositAmount', label: 'Montant de la caution', type: 'number', min: 0, step: 1 },
       { key: 'imageUrl', label: 'Photo (URL)', type: 'url', placeholder: 'https://', wide: true },
       { key: 'airConditioning', label: 'Climatisation', type: 'checkbox', default: true },
@@ -130,8 +131,8 @@ const ALL_OFFER_CONFIGS: OfferConfig[] = [
       { key: 'category', label: 'Catégorie', format: 'label', dictionary: 'car' },
       { key: 'agencyName', label: 'Agence' },
       { key: 'pickupLabel', label: 'Lieu' },
-      { key: 'price', label: 'Hiver / jour', format: 'money' },
-      { key: 'priceHighSeason', label: 'Été / jour', format: 'money' }
+      { key: 'fleetSize', label: 'Stock' },
+      { key: 'price', label: 'Base / jour', format: 'money' }
     ]
   },
   {
@@ -149,9 +150,7 @@ const ALL_OFFER_CONFIGS: OfferConfig[] = [
       { key: 'minNights', label: 'Nuits minimum', type: 'number', min: 1, max: 60, default: 2 },
       { key: 'imageUrl', label: 'Photo (URL)', type: 'url', placeholder: 'https://', wide: true },
       { key: 'description', label: 'Description', type: 'textarea', wide: true },
-      { key: 'pool', label: 'Piscine', type: 'checkbox', default: false },
-      { key: 'wifi', label: 'Wi-Fi', type: 'checkbox', default: true },
-      { key: 'seaView', label: 'Vue mer', type: 'checkbox', default: false },
+      { key: 'amenities', label: 'Équipements et options', type: 'checklist', wide: true, options: entries(RENTAL_AMENITY_LABELS) },
       { ...COMMON[0], label: 'Prix par nuit' },
       COMMON[1],
       COMMON[2]
@@ -189,7 +188,7 @@ const ALL_OFFER_CONFIGS: OfferConfig[] = [
   }
 ];
 
-export const OFFER_CONFIGS: OfferConfig[] = ALL_OFFER_CONFIGS.filter((c) => FEATURES.flights || c.type !== 'FLIGHT');
+export const OFFER_CONFIGS: OfferConfig[] = ALL_OFFER_CONFIGS.filter((c) => (FEATURES.flights || c.type !== 'FLIGHT') && c.type !== 'HOTEL');
 
 export const ALLOWED_TYPES: Record<PartnerType, OfferType[]> = {
   AGENCY: ['FLIGHT', 'HOTEL', 'CAR', 'RENTAL', 'ACTIVITY'],

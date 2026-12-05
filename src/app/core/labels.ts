@@ -1,4 +1,7 @@
-import { ActivityCategory, Board, Cabin, CarCategory, HotelType, OfferType, PartnerStatus, PartnerType, RentalType, Transmission } from './models';
+import {
+  ActivityCategory, Board, Cabin, CarCategory, HotelType, OfferType, PartnerStatus, PartnerType, PhotoCategory, RentalType,
+  RoomCategory, Transmission
+} from './models';
 
 export const OFFER_TYPE_LABELS: Record<OfferType, string> = {
   FLIGHT: 'Vols',
@@ -81,7 +84,48 @@ export const AMENITY_LABELS: Record<string, string> = {
   AQUAPARK: 'Aquapark',
   KIDS_CLUB: 'Club enfants',
   WIFI: 'Wi-Fi',
-  TERRACE: 'Terrasse'
+  TERRACE: 'Terrasse',
+  RESTAURANT: 'Restaurant',
+  PARKING: 'Parking',
+  GYM: 'Salle de sport',
+  AIR_CONDITIONING: 'Climatisation',
+  BAR: 'Bar',
+  ACCESSIBLE: 'Accès handicapé',
+  AIRPORT_SHUTTLE: 'Navette aéroport'
+};
+
+export const RENTAL_AMENITY_LABELS: Record<string, string> = {
+  AIR_CONDITIONING: 'Climatisation',
+  SEA_VIEW: 'Vue sur mer',
+  EQUIPPED: 'Logement équipé',
+  POOL: 'Piscine',
+  WIFI: 'Wi-Fi',
+  PARKING: 'Parking',
+  KITCHEN: 'Cuisine équipée',
+  TERRACE: 'Terrasse ou balcon',
+  GARDEN: 'Jardin'
+};
+
+export const ROOM_CATEGORY_LABELS: Record<RoomCategory, string> = {
+  SINGLE: 'Simple',
+  DOUBLE: 'Double',
+  TWIN: 'Twin (2 lits)',
+  TRIPLE: 'Triple',
+  QUADRUPLE: 'Quadruple',
+  FAMILY: 'Familiale',
+  SUITE: 'Suite',
+  OTHER: 'Autre'
+};
+
+export const PHOTO_CATEGORY_LABELS: Record<PhotoCategory, string> = {
+  HOTEL: 'Hôtel',
+  ROOM: 'Chambres',
+  RESTAURANT: 'Restaurant',
+  POOL: 'Piscine',
+  SPA: 'Spa',
+  COMMON: 'Espaces communs',
+  BEACH: 'Plage',
+  OTHER: 'Autre'
 };
 
 export function entries<K extends string>(labels: Record<K, string>): { value: K; label: string }[] {
