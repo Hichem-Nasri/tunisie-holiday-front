@@ -21,3 +21,12 @@ button.kpi { cursor: pointer; &:hover { border-color: var(--blue); } }
 .dest-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .rate { max-width: 160px; min-height: 40px; padding: 8px 10px; }
 .pad { padding: 16px 16px 0; margin: 0; }
+
+.settings { display: flex; flex-direction: column; gap: 14px; }
+.settings h2 { margin: 8px 0 0; font-size: 18px; }
+.settings .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.settings .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.settings .suffix { display: flex; align-items: center; gap: 8px; }
+.settings .suffix .input { flex: 1; min-width: 0; }
+.settings .check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.settings .btn { align-self: flex-start; }

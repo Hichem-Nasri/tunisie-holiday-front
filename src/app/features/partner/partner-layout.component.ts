@@ -30,11 +30,15 @@ import { LabelPipe } from '../../shared/label.pipe';
         @if (hasAgencies()) {
           <a routerLink="/partenaire/agences" routerLinkActive="active">Mes agences</a>
         }
+        <a routerLink="/partenaire/abonnement" routerLinkActive="active">Abonnement</a>
         <a routerLink="/partenaire/profil" routerLinkActive="active">Mon profil</a>
       </nav>
       <div class="content">
         @if (partner()?.status === 'PENDING') {
           <div class="alert alert-info" role="status">Votre compte est en attente de validation par notre équipe. Vous pourrez publier vos offres dès son activation.</div>
+        }
+        @if (partner()?.status === 'VALIDATED') {
+          <div class="alert alert-info" role="status">Votre compte est validé. Payez votre abonnement pour que vos offres apparaissent sur le site. <a routerLink="/partenaire/abonnement">Voir mon abonnement</a></div>
         }
         @if (partner()?.status === 'SUSPENDED') {
           <div class="alert alert-error" role="status">Votre compte est suspendu. Vos offres ne sont plus visibles. Contactez-nous pour le réactiver.</div>

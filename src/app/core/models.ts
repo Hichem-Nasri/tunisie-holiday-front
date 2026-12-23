@@ -1,6 +1,6 @@
 export type OfferType = 'FLIGHT' | 'HOTEL' | 'CAR' | 'RENTAL' | 'ACTIVITY';
 export type PartnerType = 'AGENCY' | 'HOTEL' | 'CAR_RENTAL' | 'HOST' | 'ACTIVITY';
-export type PartnerStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED';
+export type PartnerStatus = 'PENDING' | 'VALIDATED' | 'ACTIVE' | 'SUSPENDED';
 export type Role = 'ADMIN' | 'PARTNER';
 export type Cabin = 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
 export type Board = 'ROOM_ONLY' | 'BREAKFAST' | 'HALF_BOARD' | 'FULL_BOARD' | 'ALL_INCLUSIVE';
@@ -22,6 +22,7 @@ export interface Partner {
   logoUrl?: string;
   description?: string;
   createdAt?: string;
+  subscriptionEndsAt?: string;
 }
 
 export interface User {
@@ -551,4 +552,36 @@ export interface PublicHotel {
   nights?: number;
   preview: boolean;
   status: HotelStatus;
+}
+
+export interface PlatformSettings {
+  commissionPercents: Partial<Record<OfferType, number>>;
+  subscriptionEnabled: boolean;
+  subscriptionPrice: number;
+  subscriptionCurrency: string;
+  subscriptionDays: number;
+  onlinePaymentAvailable: boolean;
+}
+
+export interface SubscriptionPayment {
+  id: number;
+  method: 'ONLINE' | 'MANUAL';
+  amount: number;
+  currency: string;
+  days: number;
+  periodStart?: string;
+  periodEnd?: string;
+  paidAt?: string;
+}
+
+export interface SubscriptionInfo {
+  required: boolean;
+  status: PartnerStatus;
+  endsAt?: string;
+  active: boolean;
+  price: number;
+  currency: string;
+  days: number;
+  onlinePayment: boolean;
+  payments: SubscriptionPayment[];
 }

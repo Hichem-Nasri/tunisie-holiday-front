@@ -16,7 +16,7 @@ import { LabelPipe } from '../../shared/label.pipe';
       <form class="card form" [formGroup]="form" (ngSubmit)="save()" novalidate>
         <div class="meta">
           <span class="badge badge-blue">{{ p.type | label: 'partnerType' }}</span>
-          <span class="badge" [class.badge-green]="p.status === 'ACTIVE'" [class.badge-orange]="p.status === 'PENDING'" [class.badge-red]="p.status === 'SUSPENDED'">{{ p.status | label: 'partnerStatus' }}</span>
+          <span class="badge" [class.badge-green]="p.status === 'ACTIVE'" [class.badge-orange]="p.status === 'PENDING' || p.status === 'VALIDATED'" [class.badge-red]="p.status === 'SUSPENDED'">{{ p.status | label: 'partnerStatus' }}</span>
           <span class="muted small">{{ p.email }}</span>
         </div>
         @if (message()) {

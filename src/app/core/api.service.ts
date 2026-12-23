@@ -5,8 +5,7 @@ import {
   ActivityResult, AdminBookings, AdminStats, Agency, AvailabilityDay, Booking, BookingQuote, HotelPhoto, HotelStatus,
   PartnerBooking, PartnerHotel, PartnerHotelSummary, PhotoCategory, PublicHotel, RoomTypeDef, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
   HotelResult, OfferType, Partner, PartnerOffer, PartnerStats, PartnerStatus, PickupLocation, RentalResult,
-  SearchResponse, User
-} from './models';
+  SearchResponse, User, PlatformSettings, SubscriptionInfo } from './models';
 
 type ParamValue = string | number | boolean | null | undefined | (string | number)[];
 
@@ -69,6 +68,18 @@ export class ApiService {
 
   searchActivities(query: Record<string, ParamValue>): Observable<SearchResponse<ActivityResult>> {
     return this.http.get<SearchResponse<ActivityResult>>(`${this.base}/search/activities`, { params: this.params(query) });
+  }
+
+  partnerSubscription(): Observable<SubscriptionInfo> {
+    return this.http.get<SubscriptionInfo>(`${this.base}/partner/subscription`);
+  }
+
+  subscriptionCheckout(): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(`${this.base}/partner/subscription/checkout`, {});
+  }
+
+  confirmSubscription(session: string): Observable<SubscriptionInfo> {
+    return this.http.post<SubscriptionInfo>(`${this.base}/partner/subscription/confirm`, {}, { params: { session } });
   }
 
   partnerMe(): Observable<Partner> {
@@ -251,6 +262,18 @@ export class ApiService {
 
   adminPartners(status?: PartnerStatus): Observable<Partner[]> {
     return this.http.get<Partner[]>(`${this.base}/admin/partners`, { params: this.params({ status }) });
+  }
+
+  adminSettings(): Observable<PlatformSettings> {
+    return this.http.get<PlatformSettings>(`${this.base}/admin/settings`);
+  }
+
+  adminUpdateSettings(settings: Pick<PlatformSettings, 'commissionPercents' | 'subscriptionEnabled' | 'subscriptionPrice' | 'subscriptionDays'>): Observable<PlatformSettings> {
+    return this.http.put<PlatformSettings>(`${this.base}/admin/settings`, settings);
+  }
+
+  adminGrantSubscription(id: number, days: number, amount: number | null): Observable<Partner> {
+    return this.http.post<Partner>(`${this.base}/admin/partners/${id}/subscription`, { days, amount });
   }
 
   adminSetPartnerStatus(id: number, status: PartnerStatus): Observable<Partner> {
