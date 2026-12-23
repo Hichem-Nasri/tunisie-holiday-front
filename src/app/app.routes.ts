@@ -27,6 +27,7 @@ export const routes: Routes = [
       { path: 'hotels/:id', loadComponent: () => import('./features/partner/hotels/partner-hotel-edit.component').then((m) => m.PartnerHotelEditComponent), title: 'Mon hôtel' },
       { path: 'agences', loadComponent: () => import('./features/partner/partner-agencies.component').then((m) => m.PartnerAgenciesComponent), title: 'Mes agences' },
       { path: 'offres/:type', loadComponent: () => import('./features/partner/partner-offers.component').then((m) => m.PartnerOffersComponent), title: 'Mes offres' },
+      { path: 'abonnement', loadComponent: () => import('./features/partner/partner-subscription.component').then((m) => m.PartnerSubscriptionComponent), title: 'Mon abonnement' },
       { path: 'profil', loadComponent: () => import('./features/partner/partner-profile.component').then((m) => m.PartnerProfileComponent), title: 'Mon profil' }
     ]
   },

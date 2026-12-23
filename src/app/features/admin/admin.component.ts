@@ -3,13 +3,13 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { CurrencyService } from '../../core/currency.service';
-import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, Destination, Hotel, HotelStatus, Partner, PartnerStatus } from '../../core/models';
+import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, Destination, Hotel, HotelStatus, OfferType, Partner, PartnerStatus, PlatformSettings } from '../../core/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { errorMessage } from '../../core/errors';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ClickChartComponent } from '../../shared/click-chart.component';
 
-type Tab = 'overview' | 'bookings' | 'partners' | 'hotels' | 'destinations' | 'currencies';
+type Tab = 'overview' | 'bookings' | 'partners' | 'hotels' | 'settings' | 'destinations' | 'currencies';
 
 @Component({
   selector: 'th-admin',
@@ -38,6 +38,15 @@ export class AdminComponent {
   readonly hotels = signal<Hotel[]>([]);
   readonly hotelQuery = signal('');
   readonly hotelOwners = signal<Partner[]>([]);
+  readonly settings = signal<PlatformSettings | null>(null);
+  readonly savingSettings = signal(false);
+  readonly commissionTypes: { type: OfferType; label: string }[] = [
+    { type: 'HOTEL', label: 'Hôtels' },
+    { type: 'CAR', label: 'Location de voitures' },
+    { type: 'RENTAL', label: 'Locations de vacances' },
+    { type: 'ACTIVITY', label: 'Loisirs' }
+  ];
+  readonly grantDays = signal(30);
   readonly bookingStatusLabels: Record<BookingStatus, string> = {
     AWAITING_PAYMENT: 'Paiement en cours',
     PENDING: 'À confirmer',
@@ -64,6 +73,7 @@ export class AdminComponent {
     { id: 'bookings', label: 'Réservations' },
     { id: 'partners', label: 'Partenaires' },
     { id: 'hotels', label: 'Hôtels' },
+    { id: 'settings', label: 'Commissions & abonnement' },
     { id: 'destinations', label: 'Destinations' },
     { id: 'currencies', label: 'Devises' }
   ];
@@ -84,6 +94,9 @@ export class AdminComponent {
     }
     if (tab === 'hotels') {
       this.loadHotels();
+    }
+    if (tab === 'settings') {
+      this.loadSettings();
     }
   }
 
@@ -124,7 +137,7 @@ export class AdminComponent {
         this.partners.update((list) =>
           filter && updated.status !== filter ? list.filter((p) => p.id !== updated.id) : list.map((p) => (p.id === updated.id ? updated : p))
         );
-        this.notice.set(`${updated.name} : ${status === 'ACTIVE' ? 'compte activé' : status === 'SUSPENDED' ? 'compte suspendu' : 'remis en attente'}.`);
+        this.notice.set(`${updated.name} : ${updated.status === 'ACTIVE' ? 'compte activé' : updated.status === 'VALIDATED' ? 'compte validé, en attente du paiement de l\'abonnement' : updated.status === 'SUSPENDED' ? 'compte suspendu' : 'remis en attente'}.`);
         this.loadStats();
       },
       error: (e) => this.error.set(errorMessage(e))
@@ -226,6 +239,70 @@ export class AdminComponent {
         this.hotels.update((list) => list.map((h) => (h.id === updated.id ? updated : h)));
         this.notice.set(`« ${updated.name} » mis à jour.`);
         this.error.set(null);
+      },
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  loadSettings(): void {
+    this.api.adminSettings().subscribe({
+      next: (s) => this.settings.set(s),
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  setCommission(type: OfferType, value: string): void {
+    const percent = Number(value);
+    this.settings.update((s) => (s ? { ...s, commissionPercents: { ...s.commissionPercents, [type]: percent } } : s));
+  }
+
+  patchSettings(patch: Partial<PlatformSettings>): void {
+    this.settings.update((s) => (s ? { ...s, ...patch } : s));
+  }
+
+  saveSettings(): void {
+    const s = this.settings();
+    if (!s) {
+      return;
+    }
+    const invalid = this.commissionTypes.some(({ type }) => {
+      const v = s.commissionPercents[type];
+      return v === undefined || v === null || isNaN(v) || v < 0 || v > 100;
+    });
+    if (invalid || isNaN(s.subscriptionPrice) || s.subscriptionPrice < 0 || !(s.subscriptionDays >= 1)) {
+      this.error.set('Vérifiez les valeurs : commissions entre 0 et 100 %, prix positif, durée d\'au moins 1 jour.');
+      return;
+    }
+    this.savingSettings.set(true);
+    this.api.adminUpdateSettings({
+      commissionPercents: s.commissionPercents,
+      subscriptionEnabled: s.subscriptionEnabled,
+      subscriptionPrice: s.subscriptionPrice,
+      subscriptionDays: s.subscriptionDays
+    }).subscribe({
+      next: (updated) => {
+        this.settings.set(updated);
+        this.savingSettings.set(false);
+        this.error.set(null);
+        this.notice.set('Réglages enregistrés. Les nouvelles commissions s\'appliquent aux prochaines réservations.');
+      },
+      error: (e) => {
+        this.savingSettings.set(false);
+        this.error.set(errorMessage(e));
+      }
+    });
+  }
+
+  grantSubscription(partner: Partner): void {
+    const days = this.grantDays();
+    if (!(days >= 1)) {
+      return;
+    }
+    this.api.adminGrantSubscription(partner.id, days, null).subscribe({
+      next: (updated) => {
+        this.partners.update((list) => list.map((p) => (p.id === updated.id ? updated : p)));
+        this.notice.set(`${updated.name} : abonnement prolongé de ${days} jours.`);
+        this.loadStats();
       },
       error: (e) => this.error.set(errorMessage(e))
     });

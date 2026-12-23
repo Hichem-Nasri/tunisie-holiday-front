@@ -21,6 +21,7 @@ export const PARTNER_TYPE_LABELS: Record<PartnerType, string> = {
 
 export const PARTNER_STATUS_LABELS: Record<PartnerStatus, string> = {
   PENDING: 'En attente',
+  VALIDATED: 'Validé, abonnement à payer',
   ACTIVE: 'Actif',
   SUSPENDED: 'Suspendu'
 };

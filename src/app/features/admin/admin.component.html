@@ -60,6 +60,7 @@
           <label for="pf" class="small">Statut</label>
           <select id="pf" class="input" [value]="partnerFilter()" (change)="onPartnerFilter($any($event.target).value)">
             <option value="PENDING">En attente</option>
+            <option value="VALIDATED">Validés, abonnement à payer</option>
             <option value="ACTIVE">Actifs</option>
             <option value="SUSPENDED">Suspendus</option>
             <option value="">Tous</option>
@@ -77,10 +78,14 @@
                   <td>{{ p.type | label: 'partnerType' }}</td>
                   <td>{{ p.email }}<br><span class="muted small">{{ p.phone }}</span>@if (p.website) {<br><a [href]="p.website" target="_blank" rel="noopener" class="small">Site web</a>}</td>
                   <td>{{ p.createdAt | date: 'dd/MM/yyyy' }}</td>
-                  <td><span class="badge" [class.badge-green]="p.status === 'ACTIVE'" [class.badge-orange]="p.status === 'PENDING'" [class.badge-red]="p.status === 'SUSPENDED'">{{ p.status | label: 'partnerStatus' }}</span></td>
+                  <td><span class="badge" [class.badge-green]="p.status === 'ACTIVE'" [class.badge-orange]="p.status === 'PENDING' || p.status === 'VALIDATED'" [class.badge-red]="p.status === 'SUSPENDED'">{{ p.status | label: 'partnerStatus' }}</span>
+                    @if (p.subscriptionEndsAt) {<br><span class="muted small">Abonné jusqu'au {{ p.subscriptionEndsAt | date: 'dd/MM/yyyy' }}</span>}</td>
                   <td class="row-actions">
-                    @if (p.status !== 'ACTIVE') {
-                      <button type="button" class="btn btn-blue btn-sm" (click)="setStatus(p, 'ACTIVE')">Activer</button>
+                    @if (p.status !== 'ACTIVE' && p.status !== 'VALIDATED') {
+                      <button type="button" class="btn btn-blue btn-sm" (click)="setStatus(p, 'ACTIVE')">{{ p.status === 'PENDING' ? 'Valider' : 'Activer' }}</button>
+                    }
+                    @if (p.status === 'VALIDATED' || p.status === 'ACTIVE') {
+                      <button type="button" class="btn btn-ghost btn-sm" [title]="'Enregistrer un paiement hors ligne ou offrir ' + grantDays() + ' jours'" (click)="grantSubscription(p)">+{{ grantDays() }} j d'abonnement</button>
                     }
                     @if (p.status !== 'SUSPENDED') {
                       <button type="button" class="btn btn-danger" (click)="setStatus(p, 'SUSPENDED')">Suspendre</button>
@@ -137,6 +142,59 @@
           </table>
         </div>
       </div>
+    }
+
+    @case ('settings') {
+      @if (settings(); as s) {
+        <div class="card settings">
+          <h2>Commission par catégorie</h2>
+          <p class="muted small">Pourcentage prélevé automatiquement sur chaque nouvelle réservation. Les réservations déjà faites gardent leur taux.</p>
+          <div class="grid">
+            @for (c of commissionTypes; track c.type) {
+              <label class="field">
+                <span>{{ c.label }}</span>
+                <span class="suffix">
+                  <input class="input" type="number" min="0" max="100" step="0.1" [value]="s.commissionPercents[c.type]" (input)="setCommission(c.type, $any($event.target).value)">
+                  <span>%</span>
+                </span>
+              </label>
+            }
+          </div>
+
+          <h2>Abonnement des partenaires</h2>
+          <label class="check">
+            <input type="checkbox" [checked]="s.subscriptionEnabled" (change)="patchSettings({ subscriptionEnabled: $any($event.target).checked })">
+            <span>Exiger un abonnement payant après la validation du compte</span>
+          </label>
+          <p class="muted small">Un partenaire validé reste invisible sur le site tant qu'il n'a pas payé. À l'échéance, ses offres sont masquées jusqu'au renouvellement. Les comptes déjà actifs sans date d'échéance ne sont pas touchés.</p>
+          <div class="grid">
+            <label class="field">
+              <span>Prix</span>
+              <span class="suffix">
+                <input class="input" type="number" min="0" step="1" [value]="s.subscriptionPrice" (input)="patchSettings({ subscriptionPrice: +$any($event.target).value })">
+                <span>{{ s.subscriptionCurrency }}</span>
+              </span>
+            </label>
+            <label class="field">
+              <span>Durée</span>
+              <span class="suffix">
+                <input class="input" type="number" min="1" max="730" step="1" [value]="s.subscriptionDays" (input)="patchSettings({ subscriptionDays: +$any($event.target).value })">
+                <span>jours</span>
+              </span>
+            </label>
+            <label class="field">
+              <span>Jours ajoutés par « + j d'abonnement »</span>
+              <input class="input" type="number" min="1" max="730" step="1" [value]="grantDays()" (input)="grantDays.set(+$any($event.target).value)">
+            </label>
+          </div>
+          @if (!s.onlinePaymentAvailable) {
+            <div class="alert alert-info" role="status">Le paiement en ligne (Stripe) n'est pas encore configuré : les partenaires ne pourront pas payer eux-mêmes. Vous pouvez enregistrer leurs paiements depuis l'onglet Partenaires.</div>
+          }
+          <button type="button" class="btn btn-primary" [disabled]="savingSettings()" (click)="saveSettings()">{{ savingSettings() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+        </div>
+      } @else {
+        <p class="muted">Chargement…</p>
+      }
     }
 
     @case ('destinations') {
