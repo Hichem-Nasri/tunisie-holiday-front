@@ -23,6 +23,7 @@ export interface Partner {
   description?: string;
   createdAt?: string;
   subscriptionEndsAt?: string;
+  commissionRate?: number | null;
 }
 
 export interface User {
@@ -155,6 +156,7 @@ export interface HotelResult {
   bestTotal: number;
   bestPerNight: number;
   currency: string;
+  featured?: boolean;
 }
 
 export interface CarResult {
@@ -210,6 +212,7 @@ export interface RentalResult {
   pricePerNight: number;
   totalPrice: number;
   currency: string;
+  featured?: boolean;
   redirectUrl: string;
 }
 
@@ -235,6 +238,7 @@ export interface Hotel {
   destinationId: number;
   destination: string;
   type: HotelType;
+  featured?: boolean;
   stars: number;
   address?: string;
   locationLabel?: string;
@@ -550,6 +554,7 @@ export interface PublicHotel {
   rating?: number;
   reviewCount: number;
   amenities: string[];
+  featured?: boolean;
   photos: HotelPhoto[];
   rooms: RoomOffer[];
   nights?: number;
@@ -589,4 +594,18 @@ export interface SubscriptionInfo {
   days: number;
   onlinePayment: boolean;
   payments: SubscriptionPayment[];
+}
+
+export interface AdminRental {
+  id: number;
+  title: string;
+  type: RentalType;
+  destination: string;
+  partnerId: number;
+  partnerName: string;
+  price: number;
+  currency: string;
+  imageUrl?: string;
+  active: boolean;
+  featured: boolean;
 }

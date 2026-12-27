@@ -17,7 +17,8 @@
     }
     <header class="head">
       <div>
-        @if (h.stars > 0) { <th-stars [count]="h.stars" /> }
+        @if (h.featured) { <span class="badge badge-heart">♥ Coup de cœur</span> }
+        @if (h.stars > 0 && h.type !== 'DAR') { <th-stars [count]="h.stars" /> }
         <h1>{{ h.name }}</h1>
         <div class="muted">{{ typeLabels[h.type] }} · {{ h.locationLabel || h.destination }}{{ h.address ? ' · ' + h.address : '' }}</div>
         @if (mapUrl(); as url) { <a class="small" [href]="url" target="_blank" rel="noopener">Voir sur la carte</a> }

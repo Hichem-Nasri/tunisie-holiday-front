@@ -12,7 +12,10 @@
         <a class="btn btn-ghost" [routerLink]="['/hotel', id()]" target="_blank">Voir sur le site</a>
         <button type="button" class="btn btn-ghost" (click)="setStatus(false)">Repasser en brouillon</button>
       } @else {
-        <button type="button" class="btn btn-primary" (click)="setStatus(true)">Publier</button>
+        <button type="button" class="btn btn-primary" [disabled]="missing().length > 0" (click)="setStatus(true)">Publier</button>
+        @if (missing().length) {
+          <span class="muted small">Pour publier : {{ missing().join(', ') }}.</span>
+        }
       }
     </div>
   }
@@ -54,13 +57,14 @@
               </select>
             </div>
           }
-          <div class="field">
-            <label for="h-stars">{{ guestHouse() ? 'Classement (facultatif)' : 'Catégorie' }}</label>
-            <select id="h-stars" name="stars" [(ngModel)]="draft.stars">
-              @if (guestHouse()) { <option [ngValue]="0">Non classée</option> }
-              @for (n of [1, 2, 3, 4, 5]; track n) { <option [ngValue]="n">{{ n }} étoile{{ n > 1 ? 's' : '' }}</option> }
-            </select>
-          </div>
+          @if (!guestHouse()) {
+            <div class="field">
+              <label for="h-stars">Catégorie</label>
+              <select id="h-stars" name="stars" [(ngModel)]="draft.stars">
+                @for (n of [1, 2, 3, 4, 5]; track n) { <option [ngValue]="n">{{ n }} étoile{{ n > 1 ? 's' : '' }}</option> }
+              </select>
+            </div>
+          }
           <div class="field wide"><label for="h-addr">Adresse</label><input id="h-addr" name="address" [(ngModel)]="draft.address"></div>
           <div class="field wide"><label for="h-loc">Situation (affichée dans les résultats)</label><input id="h-loc" name="locationLabel" [(ngModel)]="draft.locationLabel" placeholder="Ex. Yasmine Hammamet · 50 m de la plage"></div>
           <div class="field"><label for="h-lat">Latitude</label><input id="h-lat" type="number" step="0.000001" name="latitude" [(ngModel)]="draft.latitude"></div>

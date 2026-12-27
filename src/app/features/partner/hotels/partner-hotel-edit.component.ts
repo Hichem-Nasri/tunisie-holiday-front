@@ -70,7 +70,7 @@ export class PartnerHotelEditComponent {
   private readonly router = inject(Router);
 
   private readonly routeGuestHouses = inject(ActivatedRoute).snapshot.data['guestHouses'] === true;
-  readonly hotelTypes = entries(HOTEL_TYPE_LABELS).filter((t) => t.value !== 'DAR');
+  readonly hotelTypes = entries(HOTEL_TYPE_LABELS);
   readonly amenityOptions = entries(AMENITY_LABELS);
   readonly roomCategories = entries(ROOM_CATEGORY_LABELS);
   readonly boards = entries(BOARD_LABELS);
@@ -114,6 +114,16 @@ export class PartnerHotelEditComponent {
   readonly base = computed(() => (this.guestHouse() ? '/partenaire/maisons-hotes' : '/partenaire/hotels'));
   readonly noun = computed(() => (this.guestHouse() ? 'maison d\'hôtes' : 'hôtel'));
   readonly published = computed(() => this.hotel()?.status === 'PUBLISHED');
+  readonly missing = computed(() => {
+    const todo: string[] = [];
+    if (!this.photos().length) {
+      todo.push('ajoutez au moins une photo (onglet Photos)');
+    }
+    if (!this.rooms().some((r) => r.active)) {
+      todo.push('ajoutez au moins une chambre avec son tarif (onglet Chambres et tarifs)');
+    }
+    return todo;
+  });
 
   constructor() {
     const param = inject(ActivatedRoute).snapshot.paramMap.get('id');

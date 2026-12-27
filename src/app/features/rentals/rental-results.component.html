@@ -42,6 +42,7 @@
         <article class="card result-card">
           <img class="result-media" [src]="r.imageUrl || 'assets/img/pool.svg'" [alt]="r.title" loading="lazy">
           <div class="result-body">
+            @if (r.featured) { <span class="badge badge-heart" style="align-self: flex-start">♥ Coup de cœur</span> }
             <span class="badge badge-blue" style="align-self: flex-start">{{ r.type | label: 'rental' }} · {{ r.destination }}</span>
             <h2 class="title">{{ r.title }}</h2>
             <ul class="specs">

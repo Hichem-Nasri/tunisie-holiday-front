@@ -69,7 +69,7 @@
         <div class="table-wrap">
           <table class="table">
             <thead>
-              <tr><th scope="col">Partenaire</th><th scope="col">Activité</th><th scope="col">Contact</th><th scope="col">Inscrit le</th><th scope="col">Statut</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">Partenaire</th><th scope="col">Activité</th><th scope="col">Contact</th><th scope="col">Inscrit le</th><th scope="col">Statut</th><th scope="col">Commission</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               @for (p of partners(); track p.id) {
@@ -80,6 +80,13 @@
                   <td>{{ p.createdAt | date: 'dd/MM/yyyy' }}</td>
                   <td><span class="badge" [class.badge-green]="p.status === 'ACTIVE'" [class.badge-orange]="p.status === 'PENDING' || p.status === 'VALIDATED'" [class.badge-red]="p.status === 'SUSPENDED'">{{ p.status | label: 'partnerStatus' }}</span>
                     @if (p.subscriptionEndsAt) {<br><span class="muted small">Abonné jusqu'au {{ p.subscriptionEndsAt | date: 'dd/MM/yyyy' }}</span>}</td>
+                  <td>
+                    <input class="input commission-input" type="number" min="0" max="100" step="0.1" placeholder="Rubrique"
+                      [value]="p.commissionRate != null ? +(p.commissionRate * 100).toFixed(2) : ''"
+                      [attr.aria-label]="'Commission propre à ' + p.name"
+                      (change)="setPartnerCommission(p, $any($event.target).value)">
+                    <span class="muted small">{{ p.commissionRate != null ? '% (propre)' : 'taux de la rubrique' }}</span>
+                  </td>
                   <td class="row-actions">
                     @if (p.status !== 'ACTIVE' && p.status !== 'VALIDATED') {
                       <button type="button" class="btn btn-blue btn-sm" (click)="setStatus(p, 'ACTIVE')">{{ p.status === 'PENDING' ? 'Valider' : 'Activer' }}</button>
@@ -94,7 +101,7 @@
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="6" class="muted">Aucun partenaire dans cette catégorie.</td></tr>
+                <tr><td colspan="7" class="muted">Aucun partenaire dans cette catégorie.</td></tr>
               }
             </tbody>
           </table>
@@ -111,12 +118,12 @@
         <div class="table-wrap">
           <table class="table">
             <thead>
-              <tr><th scope="col">Hôtel</th><th scope="col">Destination</th><th scope="col">Partenaire gestionnaire</th><th scope="col">Statut</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+              <tr><th scope="col">Établissement</th><th scope="col">Destination</th><th scope="col">Partenaire gestionnaire</th><th scope="col">Statut</th><th scope="col">Coup de cœur</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               @for (h of hotels(); track h.id) {
                 <tr>
-                  <td><strong>{{ h.name }}</strong><br><span class="muted small">{{ h.stars }}★</span></td>
+                  <td><strong>{{ h.name }}</strong><br><span class="muted small">{{ h.type | label: 'hotelType' }}@if (h.stars > 0 && h.type !== 'DAR') { · {{ h.stars }}★ }</span></td>
                   <td>{{ h.destination }}</td>
                   <td>
                     <select class="input" [attr.aria-label]="'Partenaire de ' + h.name" [value]="h.ownerId ?? ''" (change)="assignHotel(h, $any($event.target).value, null)">
@@ -127,6 +134,7 @@
                     </select>
                   </td>
                   <td><span class="badge" [class.badge-green]="h.status === 'PUBLISHED'" [class.badge-orange]="h.status === 'DRAFT'">{{ h.status === 'PUBLISHED' ? 'Publié' : 'Brouillon' }}</span></td>
+                  <td><label class="check"><input type="checkbox" [checked]="!!h.featured" (change)="setHotelFeatured(h, $any($event.target).checked)"> ♥</label></td>
                   <td>
                     @if (h.status === 'PUBLISHED') {
                       <button type="button" class="btn btn-ghost btn-sm" (click)="assignHotel(h, null, 'DRAFT')">Dépublier</button>
@@ -138,7 +146,34 @@
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="5" class="muted">Aucun hôtel.</td></tr>
+                <tr><td colspan="6" class="muted">Aucun établissement.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @case ('rentals') {
+      <div class="card">
+        <p class="muted small">Cochez « Coup de cœur » pour mettre une location en avant : elle porte un badge et passe en tête des résultats.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">Location</th><th scope="col">Partenaire</th><th scope="col">Prix / nuit</th><th scope="col">Statut</th><th scope="col">Coup de cœur</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              @for (r of rentals(); track r.id) {
+                <tr>
+                  <td><strong>{{ r.title }}</strong><br><span class="muted small">{{ r.type | label: 'rental' }} · {{ r.destination }}</span></td>
+                  <td>{{ r.partnerName }}</td>
+                  <td>{{ r.price | money: r.currency: 0 }}</td>
+                  <td><span class="badge" [class.badge-green]="r.active" [class.badge-gray]="!r.active">{{ r.active ? 'En ligne' : 'Masquée' }}</span></td>
+                  <td><label class="check"><input type="checkbox" [checked]="r.featured" (change)="setRentalFeatured(r, $any($event.target).checked)"> ♥</label></td>
+                  <td><button type="button" class="btn btn-ghost btn-sm" (click)="editRental(r)">Modifier</button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="muted">Aucune location.</td></tr>
               }
             </tbody>
           </table>
@@ -150,7 +185,7 @@
       @if (settings(); as s) {
         <div class="card settings">
           <h2>Commission par catégorie</h2>
-          <p class="muted small">Pourcentage prélevé automatiquement sur chaque nouvelle réservation. Les réservations déjà faites gardent leur taux.</p>
+          <p class="muted small">Pourcentage prélevé automatiquement sur chaque nouvelle réservation. Les réservations déjà faites gardent leur taux. Pour un accord particulier (ex. 5 % pour un partenaire), saisissez sa commission propre dans l'onglet Partenaires : elle remplace le taux de la rubrique.</p>
           <div class="grid">
             @for (c of commissionTypes; track c.type) {
               <label class="field">
@@ -261,7 +296,7 @@
                     <th scope="col">Statut</th>
                     <th scope="col">Paiement</th>
                     <th scope="col">Montant</th>
-                    <th scope="col">Commission 7 %</th>
+                    <th scope="col">Commission</th>
                     <th scope="col">Solde</th>
                   </tr>
                 </thead>

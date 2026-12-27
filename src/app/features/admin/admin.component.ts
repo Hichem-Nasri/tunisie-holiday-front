@@ -5,13 +5,13 @@ import { ApiService } from '../../core/api.service';
 import { CurrencyService } from '../../core/currency.service';
 import { AuthService } from '../../core/auth.service';
 import { Router } from '@angular/router';
-import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, CommissionCategory, Destination, Hotel, HotelStatus, Partner, PartnerStatus, PlatformSettings } from '../../core/models';
+import { AdminRental, AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, CommissionCategory, Destination, Hotel, HotelStatus, Partner, PartnerStatus, PlatformSettings } from '../../core/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { errorMessage } from '../../core/errors';
 import { LabelPipe } from '../../shared/label.pipe';
 import { ClickChartComponent } from '../../shared/click-chart.component';
 
-type Tab = 'overview' | 'bookings' | 'partners' | 'hotels' | 'settings' | 'destinations' | 'currencies';
+type Tab = 'overview' | 'bookings' | 'partners' | 'hotels' | 'rentals' | 'settings' | 'destinations' | 'currencies';
 
 @Component({
   selector: 'th-admin',
@@ -43,6 +43,7 @@ export class AdminComponent {
   readonly hotelQuery = signal('');
   readonly hotelOwners = signal<Partner[]>([]);
   readonly settings = signal<PlatformSettings | null>(null);
+  readonly rentals = signal<AdminRental[]>([]);
   readonly savingSettings = signal(false);
   readonly commissionTypes: { type: CommissionCategory; label: string }[] = [
     { type: 'HOTEL', label: 'Hôtels' },
@@ -77,7 +78,8 @@ export class AdminComponent {
     { id: 'overview', label: 'Vue d\'ensemble' },
     { id: 'bookings', label: 'Réservations' },
     { id: 'partners', label: 'Partenaires' },
-    { id: 'hotels', label: 'Hôtels' },
+    { id: 'hotels', label: 'Hôtels & maisons d\'hôtes' },
+    { id: 'rentals', label: 'Locations' },
     { id: 'settings', label: 'Commissions & abonnement' },
     { id: 'destinations', label: 'Destinations' },
     { id: 'currencies', label: 'Devises' }
@@ -102,6 +104,9 @@ export class AdminComponent {
     }
     if (tab === 'settings') {
       this.loadSettings();
+    }
+    if (tab === 'rentals') {
+      this.api.adminRentals().subscribe({ next: (r) => this.rentals.set(r), error: (e) => this.error.set(errorMessage(e)) });
     }
   }
 
@@ -295,6 +300,49 @@ export class AdminComponent {
         this.savingSettings.set(false);
         this.error.set(errorMessage(e));
       }
+    });
+  }
+
+  setPartnerCommission(partner: Partner, value: string): void {
+    const trimmed = value.trim();
+    const percent = trimmed === '' ? null : Number(trimmed);
+    if (percent !== null && (isNaN(percent) || percent < 0 || percent > 100)) {
+      this.error.set('La commission doit être comprise entre 0 et 100 %.');
+      return;
+    }
+    this.api.adminSetPartnerCommission(partner.id, percent).subscribe({
+      next: (updated) => {
+        this.partners.update((list) => list.map((p) => (p.id === updated.id ? updated : p)));
+        this.error.set(null);
+        this.notice.set(percent === null
+          ? `${updated.name} : taux de la rubrique appliqué.`
+          : `${updated.name} : commission de ${percent} % sur ses prochaines réservations.`);
+      },
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  setHotelFeatured(hotel: Hotel, featured: boolean): void {
+    this.api.adminSetHotelFeatured(hotel.id, featured).subscribe({
+      next: (updated) => this.hotels.update((list) => list.map((h) => (h.id === updated.id ? updated : h))),
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  setRentalFeatured(rental: AdminRental, featured: boolean): void {
+    this.api.adminSetRentalFeatured(rental.id, featured).subscribe({
+      next: () => this.rentals.update((list) => list.map((r) => (r.id === rental.id ? { ...r, featured } : r))),
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  editRental(rental: AdminRental): void {
+    this.api.adminImpersonate(rental.partnerId).subscribe({
+      next: (res) => {
+        this.auth.impersonate(res);
+        this.router.navigate(['/partenaire/offres', 'locations']);
+      },
+      error: (e) => this.error.set(errorMessage(e))
     });
   }
 
