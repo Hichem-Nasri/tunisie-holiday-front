@@ -169,6 +169,7 @@ export class PartnerBookingsComponent {
       }
     });
   }
+
   ratePercent(rate?: number | null): string {
     return rate == null ? '' : (rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
   }

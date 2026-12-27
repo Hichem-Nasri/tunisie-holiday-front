@@ -308,6 +308,7 @@ export class AdminComponent {
       error: (e) => this.error.set(errorMessage(e))
     });
   }
+
   ratePercent(rate?: number | null): string {
     return rate == null ? '' : (rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
   }
