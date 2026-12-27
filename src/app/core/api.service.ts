@@ -5,7 +5,7 @@ import {
   ActivityResult, AdminBookings, AdminStats, Agency, AvailabilityDay, Booking, BookingQuote, HotelPhoto, HotelStatus,
   PartnerBooking, PartnerHotel, PartnerHotelSummary, PhotoCategory, PublicHotel, RoomTypeDef, Airport, AuthResponse, CarResult, Currency, Deal, Destination, FlightResult, Hotel,
   HotelResult, OfferType, Partner, PartnerOffer, PartnerStats, PartnerStatus, PickupLocation, RentalResult,
-  SearchResponse, User, PlatformSettings, SubscriptionInfo } from './models';
+  SearchResponse, User, PlatformSettings, SubscriptionInfo, AdminRental } from './models';
 
 type ParamValue = string | number | boolean | null | undefined | (string | number)[];
 
@@ -270,6 +270,22 @@ export class ApiService {
 
   adminUpdateSettings(settings: Pick<PlatformSettings, 'commissionPercents' | 'subscriptionEnabled' | 'subscriptionPrice' | 'subscriptionDays'>): Observable<PlatformSettings> {
     return this.http.put<PlatformSettings>(`${this.base}/admin/settings`, settings);
+  }
+
+  adminSetPartnerCommission(id: number, percent: number | null): Observable<Partner> {
+    return this.http.patch<Partner>(`${this.base}/admin/partners/${id}/commission`, { percent });
+  }
+
+  adminRentals(): Observable<AdminRental[]> {
+    return this.http.get<AdminRental[]>(`${this.base}/admin/rentals`);
+  }
+
+  adminSetRentalFeatured(id: number, featured: boolean): Observable<void> {
+    return this.http.patch<void>(`${this.base}/admin/rentals/${id}/featured`, { featured });
+  }
+
+  adminSetHotelFeatured(id: number, featured: boolean): Observable<Hotel> {
+    return this.http.patch<Hotel>(`${this.base}/admin/hotels/${id}/featured`, { featured });
   }
 
   adminImpersonate(id: number): Observable<AuthResponse> {

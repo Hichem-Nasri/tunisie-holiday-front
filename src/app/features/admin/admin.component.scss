@@ -30,3 +30,5 @@ button.kpi { cursor: pointer; &:hover { border-color: var(--blue); } }
 .settings .suffix .input { flex: 1; min-width: 0; }
 .settings .check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .settings .btn { align-self: flex-start; }
+
+.commission-input { width: 90px; }

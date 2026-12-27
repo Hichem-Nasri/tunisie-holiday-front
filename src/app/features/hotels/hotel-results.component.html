@@ -70,7 +70,8 @@
         <article class="card result-card">
           <a class="media-link" [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()"><img class="result-media" [src]="h.imageUrl || 'assets/img/pool.svg'" [alt]="h.name" loading="lazy"></a>
           <div class="result-body">
-            @if (h.stars > 0) { <th-stars [count]="h.stars" /> }
+            @if (h.featured) { <span class="badge badge-heart" style="align-self: flex-start">♥ Coup de cœur</span> }
+            @if (h.stars > 0 && !guestHouses) { <th-stars [count]="h.stars" /> }
             <h2 class="name"><a [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()">{{ h.name }}</a></h2>
             <div class="muted small">{{ h.locationLabel || h.destination }} · {{ h.type | label: 'hotelType' }}</div>
             <div class="tags">

@@ -65,7 +65,8 @@ export class HotelResultsComponent {
       if (sort === 'PRICE') return a.bestTotal - b.bestTotal;
       if (sort === 'RATING') return (b.rating ?? 0) - (a.rating ?? 0) || a.bestTotal - b.bestTotal;
       if (sort === 'STARS') return b.stars - a.stars || a.bestTotal - b.bestTotal;
-      return ((b.rating ?? 7) * 10 - b.bestPerNight / 50) - ((a.rating ?? 7) * 10 - a.bestPerNight / 50);
+      return Number(!!b.featured) - Number(!!a.featured)
+        || ((b.rating ?? 7) * 10 - b.bestPerNight / 50) - ((a.rating ?? 7) * 10 - a.bestPerNight / 50);
     });
   });
 
