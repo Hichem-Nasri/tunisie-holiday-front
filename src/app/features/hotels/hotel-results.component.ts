@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { Board, HotelResult, HotelType } from '../../core/models';
 import { AMENITY_LABELS, BOARD_LABELS, HOTEL_TYPE_LABELS, ROOM_CATEGORY_LABELS, entries } from '../../core/labels';
@@ -21,9 +21,13 @@ type Sort = 'RECOMMENDED' | 'PRICE' | 'RATING' | 'STARS';
 })
 export class HotelResultsComponent {
   private readonly api = inject(ApiService);
+  readonly guestHouses = inject(ActivatedRoute).snapshot.data['guestHouses'] === true;
   readonly page = new SearchPage<HotelResult>(['checkIn', 'checkOut'], (q, currency) =>
-    this.api.searchHotels({ ...q, currency })
+    this.api.searchHotels({ ...q, currency, category: this.guestHouses ? 'GUEST_HOUSE' : 'HOTEL' })
   );
+  readonly tab = this.guestHouses ? 'maisons-hotes' as const : 'hotels' as const;
+  readonly noun = this.guestHouses ? 'maison d\'hôtes' : 'hôtel';
+  readonly nounPlural = this.guestHouses ? 'maisons d\'hôtes' : 'hôtels';
   readonly bookParams = computed(() => bookingParams('HOTEL', this.page.query()));
   readonly roomLabels = ROOM_CATEGORY_LABELS;
   readonly detailParams = computed(() => {
@@ -32,7 +36,7 @@ export class HotelResultsComponent {
   });
 
   readonly boards = entries(BOARD_LABELS);
-  readonly types = entries(HOTEL_TYPE_LABELS);
+  readonly types = entries(HOTEL_TYPE_LABELS).filter((t) => t.value !== 'DAR');
   readonly amenities = Object.entries(AMENITY_LABELS).map(([value, label]) => ({ value, label }));
 
   readonly sort = signal<Sort>('RECOMMENDED');

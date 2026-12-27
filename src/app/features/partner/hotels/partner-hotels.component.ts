@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/api.service';
 import { PartnerHotelSummary } from '../../../core/models';
 import { errorMessage } from '../../../core/errors';
@@ -11,18 +11,18 @@ import { StarsComponent } from '../../../shared/stars.component';
   imports: [RouterLink, StarsComponent],
   template: `
     <div class="head">
-      <h1>Mes hôtels</h1>
-      <a class="btn btn-primary" routerLink="/partenaire/hotels/nouveau">+ Ajouter un hôtel</a>
+      <h1>{{ guestHouses ? 'Mes maisons d\'hôtes' : 'Mes hôtels' }}</h1>
+      <a class="btn btn-primary" [routerLink]="[base, 'nouveau']">{{ guestHouses ? '+ Ajouter une maison d\'hôtes' : '+ Ajouter un hôtel' }}</a>
     </div>
     <p class="muted small">Vous ne voyez et ne gérez que vos propres établissements. Chaque fiche se publie quand elle a au moins une photo et une chambre en vente.</p>
     @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
     @if (loading()) { <div class="skeleton" style="height: 200px"></div> }
     <div class="list">
-      @for (h of hotels(); track h.id) {
-        <a class="card hotel" [routerLink]="['/partenaire/hotels', h.id]">
+      @for (h of visible(); track h.id) {
+        <a class="card hotel" [routerLink]="[base, h.id]">
           <img [src]="h.imageUrl || 'assets/img/pool.svg'" [alt]="h.name">
           <div class="body">
-            <th-stars [count]="h.stars" />
+            @if (h.stars > 0) { <th-stars [count]="h.stars" /> }
             <h2>{{ h.name }}</h2>
             <div class="muted small">{{ h.destination }}</div>
             <div class="small">{{ h.roomTypes }} type{{ h.roomTypes > 1 ? 's' : '' }} de chambre · {{ h.rooms }} chambre{{ h.rooms > 1 ? 's' : '' }} · {{ h.photos }} photo{{ h.photos > 1 ? 's' : '' }}</div>
@@ -32,7 +32,7 @@ import { StarsComponent } from '../../../shared/stars.component';
       } @empty {
         @if (!loading()) {
           <div class="card empty">
-            <h2>Aucun hôtel pour le moment</h2>
+            <h2>{{ guestHouses ? 'Aucune maison d\'hôtes pour le moment' : 'Aucun hôtel pour le moment' }}</h2>
             <p class="muted">Créez la fiche de votre établissement, ajoutez vos photos et vos chambres, puis publiez-la.</p>
           </div>
         }
@@ -52,7 +52,10 @@ import { StarsComponent } from '../../../shared/stars.component';
 })
 export class PartnerHotelsComponent {
   private readonly api = inject(ApiService);
+  readonly guestHouses = inject(ActivatedRoute).snapshot.data['guestHouses'] === true;
+  readonly base = this.guestHouses ? '/partenaire/maisons-hotes' : '/partenaire/hotels';
   readonly hotels = signal<PartnerHotelSummary[]>([]);
+  readonly visible = computed(() => this.hotels().filter((h) => (h.type === 'DAR') === this.guestHouses));
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 

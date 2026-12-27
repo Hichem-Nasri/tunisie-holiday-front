@@ -1,12 +1,12 @@
 <div class="container detail">
   @if (!previewId()) {
-    <a class="back" routerLink="/hotels" [queryParams]="{ q: hotel()?.destinationSlug, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms }">← Retour aux hôtels</a>
+    <a class="back" [routerLink]="hotel()?.type === 'DAR' ? '/maisons-hotes' : '/hotels'" [queryParams]="{ q: hotel()?.destinationSlug, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms }">← Retour aux {{ hotel()?.type === 'DAR' ? 'maisons d\'hôtes' : 'hôtels' }}</a>
   }
   @if (loading() && !hotel()) {
     <div class="skeleton" style="height: 420px"></div>
   }
   @if (error() && !hotel()) {
-    <div class="card empty"><h1>Hôtel introuvable</h1><p class="muted">{{ error() }}</p></div>
+    <div class="card empty"><h1>Établissement introuvable</h1><p class="muted">{{ error() }}</p></div>
   }
   @if (hotel(); as h) {
     @if (h.preview) {
@@ -17,7 +17,7 @@
     }
     <header class="head">
       <div>
-        <th-stars [count]="h.stars" />
+        @if (h.stars > 0) { <th-stars [count]="h.stars" /> }
         <h1>{{ h.name }}</h1>
         <div class="muted">{{ typeLabels[h.type] }} · {{ h.locationLabel || h.destination }}{{ h.address ? ' · ' + h.address : '' }}</div>
         @if (mapUrl(); as url) { <a class="small" [href]="url" target="_blank" rel="noopener">Voir sur la carte</a> }
@@ -60,7 +60,7 @@
     <div class="layout">
       <div class="main">
         @if (h.description) {
-          <section class="card block"><h2>L'hôtel</h2><p class="pre">{{ h.description }}</p></section>
+          <section class="card block"><h2>{{ h.type === 'DAR' ? 'La maison d\'hôtes' : 'L\'hôtel' }}</h2><p class="pre">{{ h.description }}</p></section>
         }
         @if (h.amenities.length) {
           <section class="card block">
@@ -127,7 +127,7 @@
             @if (h.checkOutTime) { <dt>Départ</dt><dd>avant {{ h.checkOutTime }}</dd> }
           </dl>
           @if (h.practicalInfo) { <p class="pre small">{{ h.practicalInfo }}</p> }
-          <p class="muted small">Réservation gérée par Tunisie-Holidays.com et confirmée par l'hôtel.</p>
+          <p class="muted small">Réservation gérée par Tunisie-Holidays.com et confirmée par {{ h.type === 'DAR' ? 'la maison d\'hôtes' : 'l\'hôtel' }}.</p>
         </section>
       </aside>
     </div>

@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { CurrencyService } from '../../core/currency.service';
-import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, Destination, Hotel, HotelStatus, OfferType, Partner, PartnerStatus, PlatformSettings } from '../../core/models';
+import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, CommissionCategory, Destination, Hotel, HotelStatus, Partner, PartnerStatus, PlatformSettings } from '../../core/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { errorMessage } from '../../core/errors';
 import { LabelPipe } from '../../shared/label.pipe';
@@ -40,8 +40,9 @@ export class AdminComponent {
   readonly hotelOwners = signal<Partner[]>([]);
   readonly settings = signal<PlatformSettings | null>(null);
   readonly savingSettings = signal(false);
-  readonly commissionTypes: { type: OfferType; label: string }[] = [
+  readonly commissionTypes: { type: CommissionCategory; label: string }[] = [
     { type: 'HOTEL', label: 'Hôtels' },
+    { type: 'GUEST_HOUSE', label: 'Maisons d\'hôtes' },
     { type: 'CAR', label: 'Location de voitures' },
     { type: 'RENTAL', label: 'Locations de vacances' },
     { type: 'ACTIVITY', label: 'Loisirs' }
@@ -221,7 +222,7 @@ export class AdminComponent {
     });
     if (!this.hotelOwners().length) {
       this.api.adminPartners('ACTIVE').subscribe({
-        next: (list) => this.hotelOwners.set(list.filter((p) => p.type === 'HOTEL' || p.type === 'AGENCY')),
+        next: (list) => this.hotelOwners.set(list.filter((p) => p.type === 'HOTEL' || p.type === 'AGENCY' || p.type === 'HOST')),
         error: (e) => this.error.set(errorMessage(e))
       });
     }
@@ -251,7 +252,7 @@ export class AdminComponent {
     });
   }
 
-  setCommission(type: OfferType, value: string): void {
+  setCommission(type: CommissionCategory, value: string): void {
     const percent = Number(value);
     this.settings.update((s) => (s ? { ...s, commissionPercents: { ...s.commissionPercents, [type]: percent } } : s));
   }
@@ -306,5 +307,8 @@ export class AdminComponent {
       },
       error: (e) => this.error.set(errorMessage(e))
     });
+  }
+  ratePercent(rate?: number | null): string {
+    return rate == null ? '' : (rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
   }
 }

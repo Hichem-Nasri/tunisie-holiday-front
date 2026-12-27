@@ -10,7 +10,7 @@ import { CABIN_LABELS, ROOM_CATEGORY_LABELS, entries } from '../../core/labels';
 import { PICKUP_LOCATIONS } from '../../core/locations';
 import { FEATURES } from '../../core/features';
 
-export type SearchTab = 'vols' | 'hotels' | 'voitures' | 'locations' | 'loisirs';
+export type SearchTab = 'vols' | 'hotels' | 'maisons-hotes' | 'voitures' | 'locations' | 'loisirs';
 
 interface PlaceOption {
   value: string;
@@ -35,6 +35,7 @@ export class SearchFormComponent implements OnInit {
   readonly tabs: { id: SearchTab; label: string }[] = [
     { id: 'vols' as SearchTab, label: 'Vols' },
     { id: 'hotels' as SearchTab, label: 'Hôtels' },
+    { id: 'maisons-hotes' as SearchTab, label: 'Maisons d\'hôtes' },
     { id: 'voitures' as SearchTab, label: 'Voitures' },
     { id: 'locations' as SearchTab, label: 'Locations de vacances' },
     { id: 'loisirs' as SearchTab, label: 'Loisirs' }
@@ -145,6 +146,7 @@ export class SearchFormComponent implements OnInit {
       case 'vols':
         return this.submitFlight();
       case 'hotels':
+      case 'maisons-hotes':
         return this.submitHotel();
       case 'voitures':
         return this.submitCar();
@@ -191,7 +193,7 @@ export class SearchFormComponent implements OnInit {
     if (!this.validStay(this.hotel.checkIn, this.hotel.checkOut)) {
       return;
     }
-    this.router.navigate(['/hotels'], {
+    this.router.navigate([this.tab() === 'maisons-hotes' ? '/maisons-hotes' : '/hotels'], {
       queryParams: {
         q: this.hotel.q || null,
         checkIn: this.hotel.checkIn,
@@ -285,6 +287,7 @@ export class SearchFormComponent implements OnInit {
         };
         break;
       case 'hotels':
+      case 'maisons-hotes':
         this.hotel = {
           q: q['q'] ?? this.hotel.q,
           checkIn: q['checkIn'] ?? this.hotel.checkIn,

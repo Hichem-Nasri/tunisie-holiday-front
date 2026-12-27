@@ -274,7 +274,7 @@
                       <td>{{ bookingStatusLabels[b.status] }}</td>
                       <td>{{ b.paymentMethod === 'ONLINE' ? 'En ligne' : 'Sur place' }}{{ b.paymentStatus === 'REFUNDED' ? ' (remboursé)' : '' }}</td>
                       <td>{{ b.totalAmount | money: b.currency: 2 }}</td>
-                      <td>{{ b.commissionAmount | money: b.currency: 2 }}</td>
+                      <td>{{ b.commissionAmount | money: b.currency: 2 }}@if (b.commissionRate != null) {<br><span class="muted small">{{ ratePercent(b.commissionRate) }}</span>}</td>
                       <td>
                         @if (settleLabel(b); as label) {
                           <button type="button" class="btn btn-sm" [class.btn-ghost]="!!b.settledAt" [class.btn-blue]="!b.settledAt" (click)="settle(b)"

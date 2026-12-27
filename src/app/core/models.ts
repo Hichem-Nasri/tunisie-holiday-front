@@ -389,6 +389,7 @@ export interface PartnerBooking {
   customerMessage?: string;
   totalAmount: number;
   currency: string;
+  commissionRate?: number;
   commissionAmount: number;
   partnerAmount: number;
   partnerNote?: string;
@@ -410,6 +411,7 @@ export interface AdminBooking {
   customerName: string;
   totalAmount: number;
   currency: string;
+  commissionRate?: number;
   commissionAmount: number;
   partnerAmount: number;
   onlineAmount?: number;
@@ -472,6 +474,7 @@ export interface PartnerHotelSummary {
   id: number;
   name: string;
   destination: string;
+  type: HotelType;
   stars: number;
   status: HotelStatus;
   imageUrl?: string;
@@ -554,8 +557,10 @@ export interface PublicHotel {
   status: HotelStatus;
 }
 
+export type CommissionCategory = 'HOTEL' | 'GUEST_HOUSE' | 'CAR' | 'RENTAL' | 'ACTIVITY' | 'FLIGHT';
+
 export interface PlatformSettings {
-  commissionPercents: Partial<Record<OfferType, number>>;
+  commissionPercents: Partial<Record<CommissionCategory, number>>;
   subscriptionEnabled: boolean;
   subscriptionPrice: number;
   subscriptionCurrency: string;

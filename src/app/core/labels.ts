@@ -43,7 +43,7 @@ export const BOARD_LABELS: Record<Board, string> = {
 
 export const HOTEL_TYPE_LABELS: Record<HotelType, string> = {
   HOTEL: 'Hôtel',
-  DAR: 'Dar / maison d\'hôtes',
+  DAR: 'Maison d\'hôtes',
   RESIDENCE: 'Résidence',
   RESORT: 'Resort'
 };
