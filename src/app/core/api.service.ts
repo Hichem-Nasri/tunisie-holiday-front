@@ -272,6 +272,10 @@ export class ApiService {
     return this.http.put<PlatformSettings>(`${this.base}/admin/settings`, settings);
   }
 
+  adminImpersonate(id: number): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.base}/admin/partners/${id}/impersonate`, {});
+  }
+
   adminGrantSubscription(id: number, days: number, amount: number | null): Observable<Partner> {
     return this.http.post<Partner>(`${this.base}/admin/partners/${id}/subscription`, { days, amount });
   }

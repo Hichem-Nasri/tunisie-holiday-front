@@ -6,6 +6,7 @@ import { AuthResponse, Partner, User } from './models';
 
 const TOKEN_KEY = 'th.token';
 const USER_KEY = 'th.user';
+const ADMIN_KEY = 'th.admin';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
   readonly isLoggedIn = computed(() => !!this.token() && !!this.user());
   readonly isAdmin = computed(() => this.user()?.role === 'ADMIN');
   readonly isPartner = computed(() => this.user()?.role === 'PARTNER');
+  readonly impersonating = signal<boolean>(this.readAdmin() !== null);
 
   login(email: string, password: string): Observable<AuthResponse> {
     return this.api.login(email, password).pipe(tap((res) => this.store(res)));
@@ -43,12 +45,45 @@ export class AuthService {
     }
   }
 
+  impersonate(res: AuthResponse): void {
+    const token = this.token();
+    const user = this.user();
+    if (!token || !user || user.role !== 'ADMIN') {
+      return;
+    }
+    try {
+      localStorage.setItem(ADMIN_KEY, JSON.stringify({ token, user }));
+    } catch {
+      return;
+    }
+    this.impersonating.set(true);
+    this.store(res);
+  }
+
+  stopImpersonating(): void {
+    const admin = this.readAdmin();
+    try {
+      localStorage.removeItem(ADMIN_KEY);
+    } catch {
+      return;
+    }
+    this.impersonating.set(false);
+    if (!admin) {
+      this.logout();
+      return;
+    }
+    this.store({ token: admin.token, user: admin.user, expiresAt: '' });
+    this.router.navigate(['/admin']);
+  }
+
   logout(redirect = true): void {
     this.token.set(null);
     this.user.set(null);
+    this.impersonating.set(false);
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(ADMIN_KEY);
     } catch {
       return;
     } finally {
@@ -84,6 +119,15 @@ export class AuthService {
   private readToken(): string | null {
     try {
       return localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private readAdmin(): { token: string; user: User } | null {
+    try {
+      const raw = localStorage.getItem(ADMIN_KEY);
+      return raw ? (JSON.parse(raw) as { token: string; user: User }) : null;
     } catch {
       return null;
     }

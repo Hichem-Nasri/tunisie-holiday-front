@@ -84,6 +84,7 @@
                     @if (p.status !== 'ACTIVE' && p.status !== 'VALIDATED') {
                       <button type="button" class="btn btn-blue btn-sm" (click)="setStatus(p, 'ACTIVE')">{{ p.status === 'PENDING' ? 'Valider' : 'Activer' }}</button>
                     }
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="manageListings(p)" title="Ouvrir l'espace de ce partenaire pour modifier ses annonces">Gérer ses annonces</button>
                     @if (p.status === 'VALIDATED' || p.status === 'ACTIVE') {
                       <button type="button" class="btn btn-ghost btn-sm" [title]="'Enregistrer un paiement hors ligne ou offrir ' + grantDays() + ' jours'" (click)="grantSubscription(p)">+{{ grantDays() }} j d'abonnement</button>
                     }
@@ -132,6 +133,7 @@
                     } @else {
                       <button type="button" class="btn btn-primary btn-sm" (click)="assignHotel(h, null, 'PUBLISHED')">Publier</button>
                     }
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="editHotel(h)">Modifier</button>
                     <a class="btn btn-ghost btn-sm" [href]="'/hotel/' + h.id" target="_blank" rel="noopener">Voir</a>
                   </td>
                 </tr>

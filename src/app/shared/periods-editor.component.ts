@@ -13,6 +13,16 @@ function shiftYear(date: string, years: number): string {
   return target.toISOString().slice(0, 10);
 }
 
+function frDate(iso: string): string {
+  if (!iso) return '?';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
 @Component({
   selector: 'th-periods-editor',
   standalone: true,
@@ -59,7 +69,15 @@ function shiftYear(date: string, years: number): string {
         <p class="muted small">Aucune période : le prix de base s'applique toute l'année.</p>
       }
       @if (overlaps().size) {
-        <div class="alert alert-error small" role="alert">Des périodes se chevauchent (lignes en rouge) : corrigez les dates avant d'enregistrer.</div>
+        <div class="alert alert-error small" role="alert">
+          Des périodes se chevauchent (lignes en rouge). Une même date ne peut appartenir qu'à une seule période :
+          <ul>
+            @for (m of conflictMessages(); track m) { <li>{{ m }}</li> }
+          </ul>
+        </div>
+      }
+      @for (msg of longPeriods(); track msg) {
+        <div class="alert alert-info small" role="status">{{ msg }}</div>
       }
       @for (msg of invalid(); track msg) {
         <div class="alert alert-error small" role="alert">{{ msg }}</div>
@@ -80,6 +98,7 @@ function shiftYear(date: string, years: number): string {
     .table td { padding: 6px; }
     .table input { width: 100%; min-width: 110px; border: 1.5px solid var(--field); border-radius: 10px; padding: 8px 10px; font: inherit; }
     tr.overlap td { background: #FDE7E5; }
+    .alert ul { margin: 6px 0 0; padding-left: 18px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   `]
 })
@@ -94,20 +113,39 @@ export class PeriodsEditorComponent {
   readonly title = input('Périodes tarifaires');
   readonly periodsChange = output<RatePeriod[]>();
 
-  readonly overlaps = computed(() => {
+  readonly conflicts = computed(() => {
     const list = this.periods()
       .map((p, i) => ({ ...p, i }))
-      .filter((p) => p.startDate && p.endDate)
-      .sort((a, b) => a.startDate.localeCompare(b.startDate));
-    const bad = new Set<number>();
-    for (let k = 1; k < list.length; k++) {
-      if (list[k].startDate <= list[k - 1].endDate) {
-        bad.add(list[k].i);
-        bad.add(list[k - 1].i);
+      .filter((p) => p.startDate && p.endDate && p.endDate >= p.startDate);
+    const pairs: [number, number][] = [];
+    for (let a = 0; a < list.length; a++) {
+      for (let b = a + 1; b < list.length; b++) {
+        if (list[a].startDate <= list[b].endDate && list[b].startDate <= list[a].endDate) {
+          pairs.push([list[a].i, list[b].i]);
+        }
       }
     }
-    return bad;
+    return pairs;
   });
+
+  readonly overlaps = computed(() => new Set(this.conflicts().flat()));
+
+  readonly conflictMessages = computed(() => {
+    const ps = this.periods();
+    const describe = (i: number) => `« ${ps[i].name || 'Ligne ' + (i + 1)} » (${frDate(ps[i].startDate)} → ${frDate(ps[i].endDate)})`;
+    const msgs = this.conflicts().slice(0, 5).map(([a, b]) => `${describe(a)} chevauche ${describe(b)}.`);
+    if (this.conflicts().length > 5) {
+      msgs.push(`… et ${this.conflicts().length - 5} autre(s) chevauchement(s).`);
+    }
+    return msgs;
+  });
+
+  readonly longPeriods = computed(() =>
+    this.periods()
+      .map((p, i) => ({ p, i }))
+      .filter(({ p }) => p.startDate && p.endDate && daysBetween(p.startDate, p.endDate) > 366)
+      .map(({ p, i }) => `Ligne ${i + 1} : « ${p.name || 'sans nom'} » dure plus d'un an (du ${frDate(p.startDate)} au ${frDate(p.endDate)}). Vérifiez l'année de fin.`)
+  );
 
   readonly invalid = computed(() => {
     const msgs: string[] = [];
