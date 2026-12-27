@@ -11,8 +11,8 @@ import { StarsComponent } from '../../../shared/stars.component';
   imports: [RouterLink, StarsComponent],
   template: `
     <div class="head">
-      <h1>{{ guestHouses ? 'Mes maisons d\'hôtes' : 'Mes hôtels' }}</h1>
-      <a class="btn btn-primary" [routerLink]="[base, 'nouveau']">{{ guestHouses ? '+ Ajouter une maison d\'hôtes' : '+ Ajouter un hôtel' }}</a>
+      <h1>{{ title }}</h1>
+      <a class="btn btn-primary" [routerLink]="[base, 'nouveau']">{{ addLabel }}</a>
     </div>
     <p class="muted small">Vous ne voyez et ne gérez que vos propres établissements. Chaque fiche se publie quand elle a au moins une photo et une chambre en vente.</p>
     @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
@@ -32,7 +32,7 @@ import { StarsComponent } from '../../../shared/stars.component';
       } @empty {
         @if (!loading()) {
           <div class="card empty">
-            <h2>{{ guestHouses ? 'Aucune maison d\'hôtes pour le moment' : 'Aucun hôtel pour le moment' }}</h2>
+            <h2>{{ emptyTitle }}</h2>
             <p class="muted">Créez la fiche de votre établissement, ajoutez vos photos et vos chambres, puis publiez-la.</p>
           </div>
         }
@@ -54,6 +54,9 @@ export class PartnerHotelsComponent {
   private readonly api = inject(ApiService);
   readonly guestHouses = inject(ActivatedRoute).snapshot.data['guestHouses'] === true;
   readonly base = this.guestHouses ? '/partenaire/maisons-hotes' : '/partenaire/hotels';
+  readonly title = this.guestHouses ? 'Mes maisons d\'hôtes' : 'Mes hôtels';
+  readonly addLabel = this.guestHouses ? '+ Ajouter une maison d\'hôtes' : '+ Ajouter un hôtel';
+  readonly emptyTitle = this.guestHouses ? 'Aucune maison d\'hôtes pour le moment' : 'Aucun hôtel pour le moment';
   readonly hotels = signal<PartnerHotelSummary[]>([]);
   readonly visible = computed(() => this.hotels().filter((h) => (h.type === 'DAR') === this.guestHouses));
   readonly loading = signal(true);
