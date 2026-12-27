@@ -37,6 +37,12 @@ import { LabelPipe } from '../../shared/label.pipe';
         <a routerLink="/partenaire/profil" routerLinkActive="active">Mon profil</a>
       </nav>
       <div class="content">
+        @if (impersonating()) {
+          <div class="alert alert-info impersonation" role="status">
+            <span>Mode administrateur : vous gérez les annonces de <strong>{{ partner()?.name }}</strong>. Vos modifications sont enregistrées sur son compte.</span>
+            <button type="button" class="btn btn-blue btn-sm" (click)="backToAdmin()">Revenir à l'administration</button>
+          </div>
+        }
         @if (partner()?.status === 'PENDING') {
           <div class="alert alert-info" role="status">Votre compte est en attente de validation par notre équipe. Vous pourrez publier vos offres dès son activation.</div>
         }
@@ -59,6 +65,7 @@ import { LabelPipe } from '../../shared/label.pipe';
     .side a.active { background: var(--blue-soft); color: var(--blue-dark); }
     .with-count { display: flex; justify-content: space-between; align-items: center; }
     .count { background: var(--orange); color: var(--navy); border-radius: 999px; font-size: 12px; font-weight: 800; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+    .impersonation { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .content { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
     @media (max-width: 720px) { .side { max-width: none; } }
   `]
@@ -68,6 +75,7 @@ export class PartnerLayoutComponent {
   private readonly store = inject(PartnerBookingsStore);
   readonly pendingCount = this.store.pendingCount;
   readonly partner = computed(() => this.auth.user()?.partner);
+  readonly impersonating = this.auth.impersonating;
   readonly managesHotels = computed(() => ['HOTEL', 'AGENCY'].includes(this.partner()?.type ?? ''));
   readonly managesGuestHouses = computed(() => ['HOTEL', 'AGENCY', 'HOST'].includes(this.partner()?.type ?? ''));
   readonly hasAgencies = computed(() => ['CAR_RENTAL', 'AGENCY'].includes(this.partner()?.type ?? ''));
@@ -79,5 +87,9 @@ export class PartnerLayoutComponent {
 
   constructor() {
     this.store.load();
+  }
+
+  backToAdmin(): void {
+    this.auth.stopImpersonating();
   }
 }

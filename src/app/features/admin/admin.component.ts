@@ -3,6 +3,8 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { CurrencyService } from '../../core/currency.service';
+import { AuthService } from '../../core/auth.service';
+import { Router } from '@angular/router';
 import { AdminBooking, AdminBookings, AdminStats, BookingStatus, Currency, CommissionCategory, Destination, Hotel, HotelStatus, Partner, PartnerStatus, PlatformSettings } from '../../core/models';
 import { MoneyPipe } from '../../shared/money.pipe';
 import { errorMessage } from '../../core/errors';
@@ -22,6 +24,8 @@ export class AdminComponent {
   private readonly api = inject(ApiService);
   private readonly fb = inject(FormBuilder);
   private readonly currencyService = inject(CurrencyService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly tab = signal<Tab>('overview');
   readonly error = signal<string | null>(null);
@@ -291,6 +295,30 @@ export class AdminComponent {
         this.savingSettings.set(false);
         this.error.set(errorMessage(e));
       }
+    });
+  }
+
+  manageListings(partner: Partner): void {
+    this.api.adminImpersonate(partner.id).subscribe({
+      next: (res) => {
+        this.auth.impersonate(res);
+        this.router.navigate(['/partenaire']);
+      },
+      error: (e) => this.error.set(errorMessage(e))
+    });
+  }
+
+  editHotel(hotel: Hotel): void {
+    if (!hotel.ownerId) {
+      this.error.set('Attribuez d\'abord un partenaire à cet établissement.');
+      return;
+    }
+    this.api.adminImpersonate(hotel.ownerId).subscribe({
+      next: (res) => {
+        this.auth.impersonate(res);
+        this.router.navigate([hotel.type === 'DAR' ? '/partenaire/maisons-hotes' : '/partenaire/hotels', hotel.id]);
+      },
+      error: (e) => this.error.set(errorMessage(e))
     });
   }
 
