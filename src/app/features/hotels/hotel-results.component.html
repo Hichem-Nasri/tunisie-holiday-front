@@ -1,6 +1,6 @@
 <div class="summary-bar">
   <div class="container">
-    <th-search-form [initialTab]="'hotels'" [compact]="true" [query]="page.query()" />
+    <th-search-form [initialTab]="tab" [compact]="true" [query]="page.query()" />
   </div>
 </div>
 
@@ -17,20 +17,22 @@
       }
       <label class="check"><input type="checkbox" [checked]="freeCancellation()" (change)="freeCancellation.set(!freeCancellation())"> Annulation gratuite</label>
     </div>
-    <div class="filter-group">
-      <div class="filter-group-title">Type d'hébergement</div>
-      @for (t of types; track t.value) {
-        <label class="check"><input type="checkbox" [checked]="selectedTypes().has(t.value)" (change)="toggleType(t.value)"> {{ t.label }}</label>
-      }
-    </div>
-    <div class="filter-group">
-      <div class="filter-group-title">Étoiles</div>
-      <div class="stars-grid">
-        @for (n of [2,3,4,5]; track n) {
-          <button type="button" class="chip" [attr.aria-pressed]="stars().has(n)" (click)="toggleStar(n)">{{ n }}★</button>
+    @if (!guestHouses) {
+      <div class="filter-group">
+        <div class="filter-group-title">Type d'hébergement</div>
+        @for (t of types; track t.value) {
+          <label class="check"><input type="checkbox" [checked]="selectedTypes().has(t.value)" (change)="toggleType(t.value)"> {{ t.label }}</label>
         }
       </div>
-    </div>
+      <div class="filter-group">
+        <div class="filter-group-title">Étoiles</div>
+        <div class="stars-grid">
+          @for (n of [2,3,4,5]; track n) {
+            <button type="button" class="chip" [attr.aria-pressed]="stars().has(n)" (click)="toggleStar(n)">{{ n }}★</button>
+          }
+        </div>
+      </div>
+    }
     <div class="filter-group">
       <div class="filter-group-title">Équipements</div>
       @for (a of amenities; track a.value) {
@@ -43,7 +45,7 @@
     @if (!page.hasSearch()) {
       <div class="card empty">
         <h2>Où voulez-vous séjourner ?</h2>
-        <p class="muted">Indiquez une destination et vos dates pour comparer les hôtels.</p>
+        <p class="muted">Indiquez une destination et vos dates pour comparer les {{ nounPlural }}.</p>
       </div>
     } @else if (page.loading()) {
       @for (i of [1,2,3]; track i) {
@@ -53,13 +55,13 @@
       <div class="alert alert-error" role="alert">{{ page.error() }}</div>
     } @else {
       <div class="results-head">
-        <h1>{{ filtered().length }} hébergement{{ filtered().length > 1 ? 's' : '' }} · {{ destinationLabel() }}</h1>
+        <h1>{{ filtered().length }} {{ filtered().length > 1 ? nounPlural : noun }} · {{ destinationLabel() }}</h1>
         <label class="sort">Trier par
           <select class="input" [value]="sort()" (change)="onSort($any($event.target).value)">
             <option value="RECOMMENDED">Recommandés</option>
             <option value="PRICE">Prix croissant</option>
             <option value="RATING">Note des clients</option>
-            <option value="STARS">Étoiles</option>
+            @if (!guestHouses) { <option value="STARS">Étoiles</option> }
           </select>
         </label>
       </div>
@@ -68,7 +70,7 @@
         <article class="card result-card">
           <a class="media-link" [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()"><img class="result-media" [src]="h.imageUrl || 'assets/img/pool.svg'" [alt]="h.name" loading="lazy"></a>
           <div class="result-body">
-            <th-stars [count]="h.stars" />
+            @if (h.stars > 0) { <th-stars [count]="h.stars" /> }
             <h2 class="name"><a [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()">{{ h.name }}</a></h2>
             <div class="muted small">{{ h.locationLabel || h.destination }} · {{ h.type | label: 'hotelType' }}</div>
             <div class="tags">
@@ -100,16 +102,16 @@
             <div class="best muted small">Meilleur prix · {{ page.response()?.nights }} nuit{{ (page.response()?.nights ?? 0) > 1 ? 's' : '' }}</div>
             <span class="price-big">{{ h.bestTotal | money: h.currency }}</span>
             <span class="muted small">soit {{ h.bestPerNight | money: h.currency }} / nuit</span>
-            <a class="btn btn-primary" [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()">Voir l'hôtel</a>
+            <a class="btn btn-primary" [routerLink]="['/hotel', h.hotelId]" [queryParams]="detailParams()">Voir {{ guestHouses ? 'la maison d\'hôtes' : 'l\'hôtel' }}</a>
           </div>
         </article>
       } @empty {
         <div class="card empty">
-          <h2>Aucun hébergement disponible</h2>
+          <h2>Aucune {{ guestHouses ? 'maison d\'hôtes disponible' : 'chambre d\'hôtel disponible' }}</h2>
           <p class="muted">Modifiez vos dates, la destination ou retirez des filtres.</p>
         </div>
       }
-      <p class="muted small">Prix pour l'ensemble du séjour, réservation confirmée par l'hôtel partenaire.</p>
+      <p class="muted small">Prix pour l'ensemble du séjour, réservation confirmée par {{ guestHouses ? 'la maison d\'hôtes partenaire' : 'l\'hôtel partenaire' }}.</p>
     }
   </section>
 </div>

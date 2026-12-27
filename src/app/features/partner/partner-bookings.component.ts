@@ -51,7 +51,7 @@ const STATUS_LABELS: Record<BookingStatus, { label: string; tone: string }> = {
           <div class="amount">
             <strong>{{ b.totalAmount | money: b.currency: 2 }}</strong>
             <span class="muted small">{{ b.paymentMethod === 'ONLINE' ? (b.paymentStatus === 'REFUNDED' ? 'Remboursé' : 'Payé en ligne') : 'À encaisser sur place' }}</span>
-            <span class="muted small">Commission {{ b.commissionAmount | money: b.currency: 2 }} · Net {{ b.partnerAmount | money: b.currency: 2 }}</span>
+            <span class="muted small">Commission{{ b.commissionRate != null ? ' ' + ratePercent(b.commissionRate) : '' }} : {{ b.commissionAmount | money: b.currency: 2 }} · Net {{ b.partnerAmount | money: b.currency: 2 }}</span>
           </div>
         </div>
         <dl class="info">
@@ -168,5 +168,9 @@ export class PartnerBookingsComponent {
         this.busy.set(false);
       }
     });
+  }
+
+  ratePercent(rate?: number | null): string {
+    return rate == null ? '' : (rate * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
   }
 }

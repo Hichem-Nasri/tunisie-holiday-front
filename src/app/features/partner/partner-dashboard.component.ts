@@ -26,6 +26,9 @@ import { PartnerBookingsStore } from './partner-bookings.store';
         @if (managesHotels()) {
           <a class="card kpi" routerLink="/partenaire/hotels"><span class="muted small">Mes hôtels</span><strong>Gérer</strong></a>
         }
+        @if (managesGuestHouses()) {
+          <a class="card kpi" routerLink="/partenaire/maisons-hotes"><span class="muted small">Mes maisons d'hôtes</span><strong>Gérer</strong></a>
+        }
         @for (c of configs(); track c.type) {
           <a class="card kpi" [routerLink]="['/partenaire/offres', c.slug]"><span class="muted small">Offres {{ c.title | lowercase }}</span><strong>{{ s.offers[c.type] || 0 }}</strong></a>
         }
@@ -67,6 +70,7 @@ export class PartnerDashboardComponent {
   readonly error = signal<string | null>(null);
   readonly bookings = inject(PartnerBookingsStore);
   readonly managesHotels = computed(() => ['HOTEL', 'AGENCY'].includes(this.auth.user()?.partner?.type ?? ''));
+  readonly managesGuestHouses = computed(() => ['HOTEL', 'AGENCY', 'HOST'].includes(this.auth.user()?.partner?.type ?? ''));
   readonly configs = computed(() => {
     const type = this.auth.user()?.partner?.type;
     const allowed = type ? ALLOWED_TYPES[type] : [];

@@ -24,6 +24,9 @@ import { LabelPipe } from '../../shared/label.pipe';
         @if (managesHotels()) {
           <a routerLink="/partenaire/hotels" routerLinkActive="active">Mes hôtels</a>
         }
+        @if (managesGuestHouses()) {
+          <a routerLink="/partenaire/maisons-hotes" routerLinkActive="active">Mes maisons d'hôtes</a>
+        }
         @for (c of configs(); track c.slug) {
           <a [routerLink]="['/partenaire/offres', c.slug]" routerLinkActive="active">{{ c.title }}</a>
         }
@@ -66,6 +69,7 @@ export class PartnerLayoutComponent {
   readonly pendingCount = this.store.pendingCount;
   readonly partner = computed(() => this.auth.user()?.partner);
   readonly managesHotels = computed(() => ['HOTEL', 'AGENCY'].includes(this.partner()?.type ?? ''));
+  readonly managesGuestHouses = computed(() => ['HOTEL', 'AGENCY', 'HOST'].includes(this.partner()?.type ?? ''));
   readonly hasAgencies = computed(() => ['CAR_RENTAL', 'AGENCY'].includes(this.partner()?.type ?? ''));
   readonly configs = computed(() => {
     const type = this.partner()?.type;

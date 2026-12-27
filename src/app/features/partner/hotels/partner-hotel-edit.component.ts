@@ -69,7 +69,8 @@ export class PartnerHotelEditComponent {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
 
-  readonly hotelTypes = entries(HOTEL_TYPE_LABELS);
+  private readonly routeGuestHouses = inject(ActivatedRoute).snapshot.data['guestHouses'] === true;
+  readonly hotelTypes = entries(HOTEL_TYPE_LABELS).filter((t) => t.value !== 'DAR');
   readonly amenityOptions = entries(AMENITY_LABELS);
   readonly roomCategories = entries(ROOM_CATEGORY_LABELS);
   readonly boards = entries(BOARD_LABELS);
@@ -109,11 +110,18 @@ export class PartnerHotelEditComponent {
   rangeAvailable: number | null = 0;
 
   readonly isNew = computed(() => this.id() === null);
+  readonly guestHouse = computed(() => (this.hotel() ? this.hotel()!.type === 'DAR' : this.routeGuestHouses));
+  readonly base = computed(() => (this.guestHouse() ? '/partenaire/maisons-hotes' : '/partenaire/hotels'));
+  readonly noun = computed(() => (this.guestHouse() ? 'maison d\'hôtes' : 'hôtel'));
   readonly published = computed(() => this.hotel()?.status === 'PUBLISHED');
 
   constructor() {
     const param = inject(ActivatedRoute).snapshot.paramMap.get('id');
     this.api.destinations().subscribe({ next: (d) => this.destinations.set(d), error: () => undefined });
+    if (this.routeGuestHouses) {
+      this.draft.type = 'DAR';
+      this.draft.stars = 0;
+    }
     if (param && param !== 'nouveau') {
       this.id.set(Number(param));
       this.reload();
@@ -184,10 +192,10 @@ export class PartnerHotelEditComponent {
       next: (h) => {
         this.saving.set(false);
         if (id === null) {
-          this.router.navigate(['/partenaire/hotels', h.id], { replaceUrl: true });
+          this.router.navigate([h.type === 'DAR' ? '/partenaire/maisons-hotes' : '/partenaire/hotels', h.id], { replaceUrl: true });
           this.id.set(h.id);
           this.apply(h);
-          this.notice.set('Hôtel créé. Ajoutez maintenant vos photos et vos chambres.');
+          this.notice.set((h.type === 'DAR' ? 'Maison d\'hôtes créée' : 'Hôtel créé') + '. Ajoutez maintenant vos photos et vos chambres.');
           this.tab.set('photos');
         } else {
           this.apply(h);
@@ -315,6 +323,18 @@ export class PartnerHotelEditComponent {
         this.saving.set(false);
         this.error.set(errorMessage(e));
       }
+    });
+  }
+
+  reactivateRoom(r: RoomTypeDef): void {
+    const id = this.id();
+    if (id === null) return;
+    this.api.updateRoomType(id, r.id, { ...r, description: r.description ?? '', active: true }).subscribe({
+      next: (saved) => {
+        this.rooms.update((list) => list.map((x) => (x.id === saved.id ? saved : x)));
+        this.notice.set('Chambre remise en vente.');
+      },
+      error: (e) => this.error.set(errorMessage(e))
     });
   }
 

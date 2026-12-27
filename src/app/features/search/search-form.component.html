@@ -8,7 +8,7 @@
   }
 
   <div class="body">
-    @switch (tab()) {
+    @switch (tab() === 'maisons-hotes' ? 'hotels' : tab()) {
       @case ('vols') {
         @if (!compact()) {
           <div class="trip" role="radiogroup" aria-label="Type de trajet">
@@ -71,7 +71,7 @@
       @case ('hotels') {
         <div class="row">
           <div class="field grow-2">
-            <label for="h-q">Destination, ville ou hôtel</label>
+            <label for="h-q">Destination, ville ou {{ tab() === 'maisons-hotes' ? 'maison d\'hôtes' : 'hôtel' }}</label>
             <input id="h-q" name="q" list="dest-list" autocomplete="off" [(ngModel)]="hotel.q" placeholder="Ex. Hammamet, Djerba…">
           </div>
           <div class="field date">

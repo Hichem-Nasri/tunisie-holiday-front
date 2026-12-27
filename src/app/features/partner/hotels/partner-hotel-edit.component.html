@@ -1,7 +1,7 @@
 <div class="head">
   <div>
-    <a class="back" routerLink="/partenaire/hotels">← Mes hôtels</a>
-    <h1>{{ isNew() ? 'Nouvel hôtel' : hotel()?.name }}</h1>
+    <a class="back" [routerLink]="base()">← Mes {{ guestHouse() ? 'maisons d\'hôtes' : 'hôtels' }}</a>
+    <h1>{{ isNew() ? (guestHouse() ? 'Nouvelle maison d\'hôtes' : 'Nouvel hôtel') : hotel()?.name }}</h1>
     @if (hotel(); as h) {
       <span class="badge" [class.badge-green]="published()" [class.badge-gray]="!published()">{{ published() ? 'Publié sur le site' : 'Brouillon' }}</span>
     }
@@ -36,7 +36,7 @@
   @switch (tab()) {
     @case ('fiche') {
       <form class="card section" (ngSubmit)="saveHotel()">
-        <h2>Description de l'hôtel</h2>
+        <h2>Description de {{ guestHouse() ? 'la maison d\'hôtes' : 'l\'hôtel' }}</h2>
         <div class="grid">
           <div class="field wide"><label for="h-name">Nom de l'établissement *</label><input id="h-name" name="name" [(ngModel)]="draft.name" required></div>
           <div class="field">
@@ -46,15 +46,18 @@
               @for (d of destinations(); track d.id) { <option [ngValue]="d.id">{{ d.name }}</option> }
             </select>
           </div>
+          @if (!guestHouse()) {
+            <div class="field">
+              <label for="h-type">Type</label>
+              <select id="h-type" name="type" [(ngModel)]="draft.type">
+                @for (t of hotelTypes; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
+              </select>
+            </div>
+          }
           <div class="field">
-            <label for="h-type">Type</label>
-            <select id="h-type" name="type" [(ngModel)]="draft.type">
-              @for (t of hotelTypes; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
-            </select>
-          </div>
-          <div class="field">
-            <label for="h-stars">Catégorie</label>
+            <label for="h-stars">{{ guestHouse() ? 'Classement (facultatif)' : 'Catégorie' }}</label>
             <select id="h-stars" name="stars" [(ngModel)]="draft.stars">
+              @if (guestHouse()) { <option [ngValue]="0">Non classée</option> }
               @for (n of [1, 2, 3, 4, 5]; track n) { <option [ngValue]="n">{{ n }} étoile{{ n > 1 ? 's' : '' }}</option> }
             </select>
           </div>
@@ -74,7 +77,7 @@
             <label class="check"><input type="checkbox" [checked]="draft.amenities.includes(a.value)" (change)="toggleAmenity(a.value)"> {{ a.label }}</label>
           }
         </fieldset>
-        <div class="actions"><button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : isNew() ? 'Créer l\'hôtel' : 'Enregistrer' }}</button></div>
+        <div class="actions"><button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : isNew() ? (guestHouse() ? 'Créer la maison d\'hôtes' : 'Créer l\'hôtel') : 'Enregistrer' }}</button></div>
       </form>
     }
 
@@ -127,7 +130,7 @@
               </figcaption>
             </figure>
           } @empty {
-            <p class="muted">Aucune photo. Ajoutez au moins une photo pour pouvoir publier votre hôtel.</p>
+            <p class="muted">Aucune photo. Ajoutez au moins une photo pour pouvoir publier votre {{ noun() }}.</p>
           }
         </div>
       </section>
@@ -168,7 +171,6 @@
               <div class="field"><label for="r-size">Surface (m²)</label><input id="r-size" type="number" min="1" max="1000" name="sizeM2" [(ngModel)]="r.sizeM2"></div>
               <div class="field wide"><label for="r-desc">Description</label><textarea id="r-desc" name="description" rows="3" [(ngModel)]="r.description"></textarea></div>
               <label class="check"><input type="checkbox" name="freeCancellation" [(ngModel)]="r.freeCancellation"> Annulation gratuite</label>
-              <label class="check"><input type="checkbox" name="active" [(ngModel)]="r.active"> En vente</label>
             </div>
             <th-periods-editor [periods]="r.ratePeriods" [basePrice]="r.price" unitLabel="nuit" title="Périodes tarifaires de cette chambre"
               (periodsChange)="r.ratePeriods = $event" />
@@ -194,6 +196,9 @@
                   <td>{{ rt.ratePeriods.length }}</td>
                   <td><span class="badge" [class.badge-green]="rt.active" [class.badge-gray]="!rt.active">{{ rt.active ? 'En vente' : 'Retirée' }}</span></td>
                   <td class="row-actions">
+                    @if (!rt.active) {
+                      <button type="button" class="btn btn-blue btn-sm" (click)="reactivateRoom(rt)">Remettre en vente</button>
+                    }
                     <button type="button" class="btn btn-ghost btn-sm" (click)="editRoom(rt)">Modifier</button>
                     <button type="button" class="btn btn-danger btn-sm" (click)="deleteRoom(rt)">Supprimer</button>
                   </td>
