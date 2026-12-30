@@ -1,5 +1,5 @@
 import {
-  ActivityCategory, Board, Cabin, CarCategory, HotelType, OfferType, PartnerStatus, PartnerType, PhotoCategory, RentalType,
+  ActivityCategory, Board, Cabin, CarCategory, HotelType, OfferType, PartnerStatus, PartnerType, PhotoCategory, RentalType, StayKind,
   RoomCategory, Transmission
 } from './models';
 
@@ -66,7 +66,13 @@ export const RENTAL_TYPE_LABELS: Record<RentalType, string> = {
   VILLA: 'Villa',
   APARTMENT: 'Appartement',
   DAR: 'Dar traditionnel',
-  HOUSE: 'Maison'
+  HOUSE: 'Maison',
+  CHALET: 'Chalet'
+};
+
+export const STAY_KIND_LABELS: Record<StayKind, string> = {
+  ...RENTAL_TYPE_LABELS,
+  GUEST_HOUSE: 'Maison d\'hôtes'
 };
 
 export const ACTIVITY_LABELS: Record<ActivityCategory, string> = {

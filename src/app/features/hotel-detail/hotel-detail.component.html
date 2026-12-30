@@ -1,6 +1,10 @@
 <div class="container detail">
   @if (!previewId()) {
-    <a class="back" [routerLink]="hotel()?.type === 'DAR' ? '/maisons-hotes' : '/hotels'" [queryParams]="{ q: hotel()?.destinationSlug, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms }">← Retour aux {{ hotel()?.type === 'DAR' ? 'maisons d\'hôtes' : 'hôtels' }}</a>
+    @if (hotel()?.type === 'DAR') {
+      <a class="back" routerLink="/locations" [queryParams]="{ q: hotel()?.destinationSlug, checkIn: stay.checkIn, checkOut: stay.checkOut, guests: stay.adults + stay.children }">← Retour aux locations de vacances</a>
+    } @else {
+      <a class="back" routerLink="/hotels" [queryParams]="{ q: hotel()?.destinationSlug, checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, rooms: stay.rooms }">← Retour aux hôtels</a>
+    }
   }
   @if (loading() && !hotel()) {
     <div class="skeleton" style="height: 420px"></div>

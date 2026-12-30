@@ -25,7 +25,7 @@
     @if (!page.hasSearch()) {
       <div class="card empty">
         <h2>Trouvez votre location de vacances</h2>
-        <p class="muted">Villas, appartements et dars traditionnels dans toute la Tunisie.</p>
+        <p class="muted">Villas, appartements, chalets et maisons d'hôtes dans toute la Tunisie.</p>
       </div>
     } @else if (page.loading()) {
       @for (i of [1,2,3]; track i) {
@@ -38,26 +38,40 @@
         <h1>{{ filtered().length }} location{{ filtered().length > 1 ? 's' : '' }} disponible{{ filtered().length > 1 ? 's' : '' }}</h1>
         <span class="muted">{{ page.response()?.nights }} nuit{{ (page.response()?.nights ?? 0) > 1 ? 's' : '' }}</span>
       </div>
-      @for (r of filtered(); track r.offerId) {
+      @for (r of filtered(); track trackKey(r)) {
         <article class="card result-card">
           <img class="result-media" [src]="r.imageUrl || 'assets/img/pool.svg'" [alt]="r.title" loading="lazy">
           <div class="result-body">
             @if (r.featured) { <span class="badge badge-heart" style="align-self: flex-start">♥ Coup de cœur</span> }
-            <span class="badge badge-blue" style="align-self: flex-start">{{ r.type | label: 'rental' }} · {{ r.destination }}</span>
+            <span class="badge badge-blue" style="align-self: flex-start">{{ kindLabels[kindOf(r)] }} · {{ r.destination }}</span>
             <h2 class="title">{{ r.title }}</h2>
-            <ul class="specs">
-              <li>{{ r.capacity }} voyageurs</li>
-              <li>{{ r.bedrooms }} chambre{{ r.bedrooms > 1 ? 's' : '' }}</li>
-              <li>{{ r.bathrooms }} salle{{ r.bathrooms > 1 ? 's' : '' }} de bain</li>
-              @for (a of r.amenities; track a) { <li>{{ amenityLabels[a] ?? a }}</li> }
-            </ul>
-            @if (r.description) { <p class="desc">{{ r.description }}</p> }
-            <div class="partner-line"><strong>{{ r.partnerName }}</strong> <span class="muted">· {{ r.minNights }} nuit{{ r.minNights > 1 ? 's' : '' }} minimum</span></div>
+            @if (r.guestHouseId) {
+              <ul class="specs">
+                <li>Chambres d'hôtes{{ r.capacity ? ' jusqu\'à ' + r.capacity + ' personnes' : '' }}</li>
+                @if (r.boardLabel) { <li>{{ r.boardLabel }}</li> }
+              </ul>
+            } @else {
+              <ul class="specs">
+                <li>{{ r.capacity }} voyageurs</li>
+                <li>{{ r.bedrooms }} chambre{{ r.bedrooms > 1 ? 's' : '' }}</li>
+                <li>{{ r.bathrooms }} salle{{ r.bathrooms > 1 ? 's' : '' }} de bain</li>
+                @for (a of r.amenities; track a) { <li>{{ amenityLabels[a] ?? a }}</li> }
+              </ul>
+              @if (r.description) { <p class="desc">{{ r.description }}</p> }
+              <div class="partner-line"><strong>{{ r.partnerName }}</strong> <span class="muted">· {{ r.minNights }} nuit{{ r.minNights > 1 ? 's' : '' }} minimum</span></div>
+            }
           </div>
           <div class="result-price">
+            @if (r.guestHouseId) {
+              <span class="muted small">dès</span>
+            }
             <span class="price-big">{{ r.totalPrice | money: r.currency }}</span>
             <span class="muted small">soit {{ r.pricePerNight | money: r.currency }} / nuit</span>
-            <a class="btn btn-primary" [routerLink]="['/reserver', 'RENTAL', r.offerId]" [queryParams]="bookParams()">Réserver</a>
+            @if (r.guestHouseId) {
+              <a class="btn btn-primary" [routerLink]="['/hotel', r.guestHouseId]" [queryParams]="houseParams()">Voir les chambres</a>
+            } @else {
+              <a class="btn btn-primary" [routerLink]="['/reserver', 'RENTAL', r.offerId]" [queryParams]="bookParams()">Réserver</a>
+            }
           </div>
         </article>
       } @empty {

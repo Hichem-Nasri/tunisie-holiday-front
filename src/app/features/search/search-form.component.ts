@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/api.service';
 import { Airport, Destination, PickupLocation } from '../../core/models';
 import { addDays, shiftDate } from '../../core/dates';
-import { CABIN_LABELS, ROOM_CATEGORY_LABELS, entries } from '../../core/labels';
+import { CABIN_LABELS, ROOM_CATEGORY_LABELS, entries, STAY_KIND_LABELS } from '../../core/labels';
 import { PICKUP_LOCATIONS } from '../../core/locations';
 import { FEATURES } from '../../core/features';
 
@@ -35,7 +35,6 @@ export class SearchFormComponent implements OnInit {
   readonly tabs: { id: SearchTab; label: string }[] = [
     { id: 'vols' as SearchTab, label: 'Vols' },
     { id: 'hotels' as SearchTab, label: 'Hôtels' },
-    { id: 'maisons-hotes' as SearchTab, label: 'Maisons d\'hôtes' },
     { id: 'voitures' as SearchTab, label: 'Voitures' },
     { id: 'locations' as SearchTab, label: 'Locations de vacances' },
     { id: 'loisirs' as SearchTab, label: 'Loisirs' }
@@ -68,7 +67,8 @@ export class SearchFormComponent implements OnInit {
   };
   hotel = { q: 'Hammamet', checkIn: addDays(30), checkOut: addDays(37), adults: 2, children: 0, rooms: 1, roomCategory: '' };
   car = { location: 'TUN', returnLocation: '', oneWay: false, pickupDate: addDays(30), pickupTime: '10:00', dropoffDate: addDays(37), dropoffTime: '10:00', driverAge: 30 };
-  rental = { q: 'Hammamet', checkIn: addDays(30), checkOut: addDays(37), guests: 4 };
+  rental = { q: 'Hammamet', checkIn: addDays(30), checkOut: addDays(37), guests: 4, kind: '' };
+  readonly stayKinds = entries(STAY_KIND_LABELS);
   activity = { q: 'Tozeur', date: addDays(30), participants: 2 };
 
   private readonly originInput = new Subject<string>();
@@ -228,7 +228,7 @@ export class SearchFormComponent implements OnInit {
       return;
     }
     this.router.navigate(['/locations'], {
-      queryParams: { q: this.rental.q || null, checkIn: this.rental.checkIn, checkOut: this.rental.checkOut, guests: this.rental.guests }
+      queryParams: { q: this.rental.q || null, checkIn: this.rental.checkIn, checkOut: this.rental.checkOut, guests: this.rental.guests, types: this.rental.kind || null }
     });
   }
 
@@ -315,7 +315,8 @@ export class SearchFormComponent implements OnInit {
           q: q['q'] ?? this.rental.q,
           checkIn: q['checkIn'] ?? this.rental.checkIn,
           checkOut: q['checkOut'] ?? this.rental.checkOut,
-          guests: num(q['guests'], 4)
+          guests: num(q['guests'], 4),
+          kind: q['types'] ?? ''
         };
         break;
       case 'loisirs':

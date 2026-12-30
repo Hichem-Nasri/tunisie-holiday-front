@@ -25,7 +25,7 @@ export class HotelResultsComponent {
   readonly page = new SearchPage<HotelResult>(['checkIn', 'checkOut'], (q, currency) =>
     this.api.searchHotels({ ...q, currency, category: this.guestHouses ? 'GUEST_HOUSE' : 'HOTEL' })
   );
-  readonly tab = this.guestHouses ? 'maisons-hotes' as const : 'hotels' as const;
+  readonly tab = this.guestHouses ? 'locations' as const : 'hotels' as const;
   readonly noun = this.guestHouses ? 'maison d\'hôtes' : 'hôtel';
   readonly nounPlural = this.guestHouses ? 'maisons d\'hôtes' : 'hôtels';
   readonly bookParams = computed(() => bookingParams('HOTEL', this.page.query()));

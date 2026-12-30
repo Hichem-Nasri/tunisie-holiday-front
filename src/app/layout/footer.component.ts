@@ -19,7 +19,6 @@ import { FEATURES } from '../core/features';
             <a routerLink="/vols">Vols</a>
           }
           <a routerLink="/hotels">Hôtels</a>
-          <a routerLink="/maisons-hotes">Maisons d'hôtes</a>
           <a routerLink="/voitures">Location de voitures</a>
           <a routerLink="/locations">Locations de vacances</a>
           <a routerLink="/loisirs">Loisirs</a>

@@ -7,7 +7,8 @@ export type Board = 'ROOM_ONLY' | 'BREAKFAST' | 'HALF_BOARD' | 'FULL_BOARD' | 'A
 export type HotelType = 'HOTEL' | 'DAR' | 'RESIDENCE' | 'RESORT';
 export type CarCategory = 'CITY' | 'COMPACT' | 'SEDAN' | 'SUV' | 'VAN' | 'LUXURY';
 export type Transmission = 'MANUAL' | 'AUTOMATIC';
-export type RentalType = 'VILLA' | 'APARTMENT' | 'DAR' | 'HOUSE';
+export type RentalType = 'VILLA' | 'APARTMENT' | 'DAR' | 'HOUSE' | 'CHALET';
+export type StayKind = RentalType | 'GUEST_HOUSE';
 export type ActivityCategory = 'DESERT' | 'WELLNESS' | 'WATER_SPORTS' | 'CULTURE' | 'NATURE' | 'GASTRONOMY';
 
 export interface Partner {
@@ -214,6 +215,8 @@ export interface RentalResult {
   currency: string;
   featured?: boolean;
   redirectUrl: string;
+  guestHouseId?: number;
+  boardLabel?: string;
 }
 
 export interface ActivityResult {

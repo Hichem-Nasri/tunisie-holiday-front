@@ -8,7 +8,7 @@ export const routes: Routes = [
     ? { path: 'vols', loadComponent: () => import('./features/flights/flight-results.component').then((m) => m.FlightResultsComponent), title: 'Vols — Tunisie-Holidays.com' }
     : { path: 'vols', redirectTo: '', pathMatch: 'full' },
   { path: 'hotels', loadComponent: () => import('./features/hotels/hotel-results.component').then((m) => m.HotelResultsComponent), title: 'Hôtels — Tunisie-Holidays.com' },
-  { path: 'maisons-hotes', loadComponent: () => import('./features/hotels/hotel-results.component').then((m) => m.HotelResultsComponent), data: { guestHouses: true }, title: 'Maisons d\'hôtes — Tunisie-Holidays.com' },
+  { path: 'maisons-hotes', redirectTo: '/locations?types=GUEST_HOUSE', pathMatch: 'full' },
   { path: 'hotel/:id', loadComponent: () => import('./features/hotel-detail/hotel-detail.component').then((m) => m.HotelDetailComponent), title: 'Hôtel — Tunisie-Holidays.com' },
   { path: 'voitures', loadComponent: () => import('./features/cars/car-results.component').then((m) => m.CarResultsComponent), title: 'Location de voitures — Tunisie-Holidays.com' },
   { path: 'locations', loadComponent: () => import('./features/rentals/rental-results.component').then((m) => m.RentalResultsComponent), title: 'Locations de vacances — Tunisie-Holidays.com' },
