@@ -167,6 +167,13 @@
             <label for="r-q">Destination</label>
             <input id="r-q" name="q" list="dest-list" autocomplete="off" [(ngModel)]="rental.q" placeholder="Ex. Sidi Bou Saïd">
           </div>
+          <div class="field">
+            <label for="r-kind">Type de logement</label>
+            <select id="r-kind" name="kind" [(ngModel)]="rental.kind">
+              <option value="">Tous les logements</option>
+              @for (k of stayKinds; track k.value) { <option [value]="k.value">{{ k.label }}</option> }
+            </select>
+          </div>
           <div class="field date">
             <label for="r-in">Arrivée</label>
             <input id="r-in" type="date" name="checkIn" [min]="minDate" [(ngModel)]="rental.checkIn" (ngModelChange)="onCheckInChange(rental)">
